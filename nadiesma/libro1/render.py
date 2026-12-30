@@ -5,6 +5,7 @@ from mathutils import Vector
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw")   # escenas base para sketch.py
 from sketch import sketch
+import humans
 R = random.Random(1)
 PI = math.pi
 
@@ -174,117 +175,28 @@ def bricks(y, x0, x1, z1, m):
             box((x, y+R.uniform(-.03,.03), z+.15), (.57,.35,.27), m, bev=.03); x += .6
         z += .3; row += 1
 
-def fuse(parts):
-    """Une las piezas de un mismo material en una malla continua y suave."""
-    groups, rest = {}, []
-    for o in parts:
-        m = o.data.materials[0]
-        if o.type == "MESH" and (m.name.startswith("tela") or m.name == "piel"): groups.setdefault(m.name, []).append(o)
-        else: rest.append(o)
-    for objs in groups.values():
-        bpy.context.view_layer.update()
-        bpy.ops.object.select_all(action="DESELECT")
-        for o in objs: o.select_set(True)
-        bpy.context.view_layer.objects.active = objs[0]
-        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-        bpy.ops.object.join()
-        o = objs[0]
-        r = o.modifiers.new("r", "REMESH"); r.mode = "VOXEL"; r.voxel_size = .014; r.use_smooth_shade = True
-        sm = o.modifiers.new("s", "SMOOTH"); sm.iterations = 6; sm.factor = .6
-        rest.append(o)
-    return rest
+def strand(points, r, m, taper=False):
+    """Curva poligonal en coordenadas del modelo (cabello, barba, armazones)."""
+    cu = bpy.data.curves.new("h", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = r; cu.bevel_resolution = 1; cu.use_fill_caps = True
+    sp = cu.splines.new("POLY"); sp.points.add(len(points)-1)
+    for i, (q, co) in enumerate(zip(sp.points, points)):
+        q.co = (*co, 1); q.radius = 1 - (.85*i/(len(points)-1) if taper else 0)
+    o = bpy.data.objects.new("h", cu); bpy.context.collection.objects.link(o); cu.materials.append(m); return o
 
-def person(loc, s=1.0, rz=0.0, shirt=(.05,.1,.22), pants=(.03,.03,.04), braid=False, skirt=False, sit=False, hat=False, name="a",
-           eyes=(.12,.045,.008), hair=(.035,.016,.006), glasses=False, beard=False, freckles=False, bun=False, pigtails=False, chubby=1.0, mood=1):
-    """Figura vista de frente hacia -Y; rz la gira (PI = de espaldas)."""
-    parts = []
-    sh, pa, sk = CLOTH(name+"s", shirt), CLOTH(name+"p", pants), SKIN()
-    ha = mat("pelo"+str(hair), hair, .42, bump=.6, scale=14, stretch=(6,6,1))
-    hip = .55 if sit else .82
-    for d in (-.12,.12):
-        if sit:
-            parts += [rod((d,0,hip),(d,-.42,hip+.05),.095,pa,.08), rod((d,-.42,hip+.05),(d,-.45,.08),.08,pa,.065)]
-            parts.append(ball((d,-.5,.07), .12, IRON(), (.85,1.35,.65)))
-        else:
-            parts += [rod((d,0,hip),(d*1.15,0,.1),.095,pa,.068), ball((d*1.15,-.06,.07), .12, IRON(), (.85,1.35,.65))]
-    torso = lathe([(0,hip-.04),(.2,hip-.02),(.19,hip+.2),(.245,hip+.48),(.22,hip+.58),(.075,hip+.66),(0,hip+.66)], (0,0,0), sh, 36)
-    torso.scale = (chubby,.74*chubby,1); parts.append(torso)
-    if skirt: parts.append(lathe([(.38,hip-.38),(.19,hip+.12)], (0,0,0), sh, 36))
-    for d in (-1,1):
-        parts += [rod((d*.21*chubby,0,hip+.55),(d*.34*chubby,0,hip+.26),.075,sh,.058), rod((d*.34*chubby,0,hip+.26),(d*.36*chubby,-.04,hip-.02),.05,sk,.04),
-                  ball((d*.362*chubby,-.045,hip-.07), .058, sk)]
-    H = hip+.93; k = 1.34   # cabeza grande, proporción de ilustración
-    def P(x,y,z): return (x*k, y*k, H+z*k)
-    def B(x,y,z,r,m,sc=(1,1,1)): parts.append(ball(P(x,y,z), r*k, m, sc))
-    def C(pts, r, m, taper=False): parts.append(curve([P(*q) for q in pts], r*k, m, taper))
-    parts.append(rod((0,0,hip+.62),(0,0,H-.14),.065,sk))
-    B(0,0,0,.17,sk,(.97,.95,1.03))
-    B(0,.03,.04,.181,ha,(1.02,1,1.0))
-    R.seed(len(name)+int(s*10))
-    for i in range(44):                      # mechones laterales y traseros
-        an = R.uniform(-PI*.02, PI*1.02); zz = R.uniform(.02,.15)
-        q = (.155*math.cos(an), .07+.11*math.sin(an), zz)
-        C([q, (q[0]*1.2, q[1]+.03, zz-.09), (q[0]*1.14, q[1]+.02, -.11-R.uniform(0,.07))], .02, ha, True)
-    for i in range(13):                      # flequillo
-        x0 = -.12+i*.02
-        C([(x0*.6,-.05,.185), (x0,-.15,.145), (x0*1.12+.02,-.168,.075+R.uniform(-.012,.022))], .018, ha, True)
-    white = mat("ojoblanco",(.8,.8,.78),.25,vary=0); iris = mat("iris"+str(eyes),eyes,.12,vary=0)
-    black = mat("negro",(.003,.002,.002),.1,vary=0); shine = GLOW(3,(1,1,1))
-    for d in (-.062,.062):
-        B(d,-.148,.005,.038,white,(1,.55,1.12))
-        B(d*.97,-.169,.002,.022,iris,(1,.45,1.1))
-        B(d*.97,-.178,.002,.011,black,(1,.45,1.1))
-        B(d*.97-.007,-.184,.014,.0055,shine)
-        C([(d-.036,-.162,.042),(d,-.178,.054),(d+.036,-.162,.04)], .0045, black)                 # párpado
-        C([(d-.04,-.155,.072+(mood<0)*(d>0)*.02),(d,-.172,.088),(d+.04,-.155,.072+(mood<0)*(d<0)*.02)], .008, ha)  # ceja
-        B(d*1.85,-.128,-.05,.026,mat("mejilla",(.55,.12,.08),.6,vary=0),(1,.28,.7))
-        B(d*2.7,0,-.01,.036,sk,(.55,.8,1.1))                                                      # oreja
-    B(0,-.172,-.035,.022,sk,(.9,1,1.05))
-    C([(-.045,-.158,-.078),(0,-.17,-.078-.018*mood),(.045,-.158,-.078)], .007, mat("labio",(.25,.035,.03),.4,vary=0))
-    if freckles:
-        R.seed(8)
-        for i in range(16):
-            x = R.uniform(.04,.11)*(1 if i%2 else -1); B(x,-.156+abs(x)*.12,R.uniform(-.055,-.025),.0045,mat("peca",(.16,.06,.025),.6,vary=0))
-    if glasses:
-        for d in (-.062,.062):
-            C([(d+.052*math.cos(t*PI/8), -.2, .005+.048*math.sin(t*PI/8)) for t in range(17)], .0055, IRON())
-        C([(-.012,-.2,.012),(.012,-.2,.012)], .005, IRON())
-    if beard:
-        R.seed(3)
-        for i in range(150):
-            an = R.uniform(PI*1.08, PI*1.92); zz = R.uniform(-.15,-.085)
-            q = (.158*math.cos(an), .155*math.sin(an)*(1-abs(zz+.085)), zz)
-            C([q,(q[0]*1.05,q[1]*1.06,zz-.035)], .011, ha, True)
-        C([(-.05,-.168,-.062),(0,-.182,-.055),(.05,-.168,-.062)], .012, ha)
-    if braid:
-        for i in range(11): B(.155+.012*math.sin(i*2.4)+i*.004, .03-min(i,4)*.045, -.06-i*.062, .056-i*.0028, ha, (1,.85,1.15))
-        B(.2,-.15,-.75,.032,mat("liston",(.35,.02,.03),.5))
-    if bun:
-        B(0,.1,.2,.085,ha); C([(-.12,.14,.23),(.13,.08,.19)], .006, BRASS())
-    if pigtails:
-        for d in (-1,1):
-            B(d*.2,.02,.03,.075,ha,(.85,.9,1.25)); B(d*.165,.02,.085,.03,mat("liston",(.35,.02,.03),.5))
-    if hat:
-        parts += [cyl((0,0,H+.19), .36, .03, IRON()), cyl((0,0,H+.21), .21, .34, IRON())]
-    parts = fuse(parts)
-    e = bpy.data.objects.new("persona", None); bpy.context.collection.objects.link(e)
-    for p in parts: p.parent = e
-    e.location = loc; e.scale = (s,s,s); e.rotation_euler = (0,0,rz); return e
+def person(loc, s=1.0, rz=0.0, name="gente", sit=False, **_):
+    """Personaje realista (humans.py). Sentado, 'loc' marca el asiento igual que antes."""
+    name = name if name in humans.CAST else "gente"
+    e, eye = humans.build(name, loc, s*1.9, rz, sit, strand)
+    e["ojos"] = eye
+    return e
 
-def mateo(loc, s=1.05, rz=0, **k):
-    return person(loc,s,rz, **{**dict(shirt=(.02,.12,.42), pants=(.06,.05,.09), hair=(.012,.008,.006), name="mateo"), **k})
-def lia(loc, s=.82, rz=0, **k):
-    return person(loc,s,rz, **{**dict(shirt=(.85,.45,.02), pants=(.1,.04,.04), skirt=True, pigtails=True, hair=(.07,.028,.008), name="lia"), **k})
-def jacinta(loc, s=1.02, rz=0, **k):
-    return person(loc,s,rz, **{**dict(shirt=(.04,.24,.13), pants=(.09,.05,.03), skirt=True, braid=True, freckles=True, hair=(.19,.05,.01), eyes=(.02,.16,.08), name="jacinta"), **k})
-def chema(loc, s=.98, rz=0, **k):
-    return person(loc,s,rz, **{**dict(shirt=(.5,.03,.02), pants=(.05,.09,.06), glasses=True, chubby=1.22, hair=(.09,.04,.012), eyes=(.02,.07,.2), name="chema"), **k})
-def papa(loc, s=1.4, rz=0, **k):
-    return person(loc,s,rz, **{**dict(shirt=(.5,.34,.16), pants=(.04,.07,.16), beard=True, hair=(.02,.011,.006), name="papa"), **k})
-def mama(loc, s=1.3, rz=0, **k):
-    return person(loc,s,rz, **{**dict(shirt=(.4,.04,.07), pants=(.05,.03,.04), skirt=True, bun=True, hair=(.03,.012,.005), name="mama"), **k})
-def remedios(loc, s=1.25, rz=0, **k):
-    return person(loc,s,rz, **{**dict(shirt=(.2,.035,.24), pants=(.05,.02,.06), skirt=True, bun=True, glasses=True, chubby=1.3, hair=(.42,.4,.42), name="remedios"), **k})
+def mateo(loc, s=1.05, rz=0, **k): return person(loc, s, rz, name="mateo", **k)
+def lia(loc, s=.82, rz=0, **k): return person(loc, s, rz, name="lia", **k)
+def jacinta(loc, s=1.02, rz=0, **k): return person(loc, s, rz, name="jacinta", **k)
+def chema(loc, s=.98, rz=0, **k): return person(loc, s, rz, name="chema", **k)
+def papa(loc, s=1.4, rz=0, **k): return person(loc, s, rz, name="papa", **k)
+def mama(loc, s=1.3, rz=0, **k): return person(loc, s, rz, name="mama", **k)
+def remedios(loc, s=1.25, rz=0, **k): return person(loc, s, rz, name="remedios", **k)
 
 def sweeper(loc, s=1.0):
     x,y,z = loc; black = CLOTH("barr", (.008,.008,.011))
@@ -608,11 +520,11 @@ def s_portada():
     camera((0,-4.6,1.7), (0,8,4.1), 35)
 
 def retrato(fn, fondo, **k):
-    floor(WOOD()); wall(2.2, mat("fondo",fondo,.85,bump=.5,scale=7))
-    fn((0,0,0), 1.0, **k)
-    light((-2,-2.5,3.2), 110, (1,.82,.62), 1.5, "AREA", (0,0,1.6)); light((2.2,-1,2.2), 55, (.5,.66,1), 1, "AREA", (0,0,1.6))
-    light((.8,1.2,2.9), 70, (1,.6,.3), .4); dust(40,(0,1.2,1.9),(1.1,.5,.8), .007, 5)
-    camera((.25,-2.35,1.85), (0,0,1.62), 60, 2.2)
+    wall(2.2, mat("fondo",fondo,.85,bump=.5,scale=7))
+    e = fn((0,0,0), 1.0, **k); z = e["ojos"]
+    light((-1.6,-2,z+1), 60, (1,.9,.8), 1.0, "AREA", (0,0,z)); light((2,-1.4,z), 18, (.75,.82,1), 1.2, "AREA", (0,0,z))
+    light((.9,.9,z+.8), 55, (1,.85,.65), .3)
+    camera((.12,-1.55,z+.03), (0,0,z-.13), 70, 4.0)
 def s_ret_mateo(): retrato(mateo, (.09,.05,.02))
 def s_ret_lia(): retrato(lia, (.02,.07,.11))
 def s_ret_jacinta(): retrato(jacinta, (.1,.02,.02))

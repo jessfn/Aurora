@@ -29,12 +29,11 @@ const html = `<!DOCTYPE html><html lang="es"><meta charset="utf-8"><style>
 @page{size:148mm 210mm;margin:16mm 15mm 17mm;@bottom-center{content:counter(page);font:8pt 'Bitstream Charter',serif}}
 @page full{margin:0;@bottom-center{content:none}}
 *{box-sizing:border-box}
-body{font-family:'Bitstream Charter',serif;font-size:11.6pt;line-height:1.6;color:#1a1418;margin:0;hyphens:auto}
+body{font-family:'Bitstream Charter',serif;font-size:11.6pt;line-height:1.6;color:#111;margin:0;hyphens:auto}
 .full{page:full;position:relative;height:210mm;width:148mm;break-after:page;overflow:hidden}
 .full img{width:100%;height:100%;object-fit:cover;display:block}
-.cover div{position:absolute;left:0;right:0;text-align:center;color:#fff3d6;text-shadow:0 0 14px rgba(255,170,60,.85),0 2px 6px #000}
-.cover h1{font-size:46pt;letter-spacing:5px;margin:0;line-height:1;
-  background:linear-gradient(#fffbe8 20%,#f2c05c 52%,#8d5a16 62%,#ffe9a8 92%);-webkit-background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 7px rgba(255,170,50,.7)) drop-shadow(0 2px 3px #000)}
+.cover div{position:absolute;left:12mm;right:12mm;text-align:center;color:#111;background:rgba(255,255,255,.93);border:2px solid #111;outline:.6px solid #111;outline-offset:2px;padding:3mm 0}
+.cover h1{font-size:38pt;letter-spacing:5px;margin:0;line-height:1.1}
 .title,.toc{break-after:page;text-align:center}
 .title{padding-top:45mm}.title h1{font-size:30pt;letter-spacing:6px;margin:0}
 .toc h2{font-weight:normal;letter-spacing:4px;margin:0 0 7mm}
@@ -47,7 +46,7 @@ header img{width:100%;border-radius:2mm;display:block}
 header img.r{width:66%;margin:0 auto}
 figure{margin:6mm 0;break-inside:avoid}figure img{width:100%;border-radius:2mm}
 p{margin:0;text-align:justify;text-indent:5mm;orphans:2;widows:2}
-.body>p:first-child{text-indent:0}.body>p:first-child::first-letter{font-size:28pt;line-height:0;color:#7a1f1f}
+.body>p:first-child{text-indent:0}.body>p:first-child::first-letter{font-size:28pt;line-height:0;color:#111}
 blockquote{margin:4mm 6mm;text-align:center;font-style:italic;break-inside:avoid}
 .cast{break-before:page;text-align:center}.cast img{width:88%;border-radius:2mm;margin:4mm 0}
 .cast h3{margin:0 0 2mm;font-size:16pt}.cast p{text-align:center;text-indent:0;margin:0 6mm}

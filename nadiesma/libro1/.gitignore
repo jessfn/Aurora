@@ -1,1 +1,2 @@
-img/*.png
+raw/
+__pycache__/

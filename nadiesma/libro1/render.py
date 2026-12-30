@@ -1,11 +1,10 @@
 """Ilustraciones 3D de Nadiesma (Blender/Cycles). Uso: python render.py [escena ...]
 Requiere: pip install bpy pillow numpy"""
 import bpy, math, random, sys, os
-import numpy as np
 from mathutils import Vector
-from PIL import Image, ImageFilter
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "img")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw")   # escenas base para sketch.py
+from sketch import sketch
 R = random.Random(1)
 PI = math.pi
 
@@ -308,7 +307,7 @@ def light(loc, power, color, size=.2, kind="POINT", target=None, spot=40):
     o = bpy.data.objects.new("l", l); bpy.context.collection.objects.link(o); o.location = loc
     if target: o.rotation_euler = (Vector(target)-Vector(loc)).to_track_quat("-Z","Y").to_euler()
     return o
-def fog(density=.025, color=(.6,.68,.85), center=(0,8,5), size=(30,30,14)):
+def fog(density=.012, color=(.6,.68,.85), center=(0,8,5), size=(30,30,14)):
     m = bpy.data.materials.new("niebla"); m.use_nodes = True; nt = m.node_tree
     nt.nodes.remove(nt.nodes["Principled BSDF"])
     v = nt.nodes.new("ShaderNodeVolumePrincipled"); v.inputs["Color"].default_value = (*color,1)
@@ -316,6 +315,7 @@ def fog(density=.025, color=(.6,.68,.85), center=(0,8,5), size=(30,30,14)):
     nt.links.new(v.outputs["Volume"], nt.nodes["Material Output"].inputs["Volume"])
     box(center, size, m, bev=0)
 def dust(n, center, spread, r=.008, s=6, seed=9):
+    n //= 3; r *= .8
     R.seed(seed); m = GLOW(s,(1,.7,.35))
     base = ball(center, r, m); me = base.data
     for _ in range(n):
@@ -620,38 +620,6 @@ def s_ret_chema(): retrato(chema, (.02,.08,.04))
 def s_ret_remedios(): retrato(remedios, (.11,.07,.02))
 def s_ret_papa(): retrato(papa, (.02,.03,.09))
 
-def post(path, seed=0):
-    """Acabado de ilustración: pintura suave, tinta, color, brillo y papel."""
-    src = Image.open(path).convert("RGB")
-    L = src.convert("L")
-    g1 = np.asarray(L.filter(ImageFilter.GaussianBlur(.8))).astype(np.float32)/255
-    g2 = np.asarray(L.filter(ImageFilter.GaussianBlur(2.0))).astype(np.float32)/255
-    ink = np.clip(((g2-g1)/(g2+.06) - .045)*7, 0, 1)                 # líneas de tinta
-    ink = np.asarray(Image.fromarray((ink*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.6))).astype(np.float32)/255
-    im = np.asarray(src.filter(ImageFilter.MedianFilter(5))).astype(np.float32)/255
-    im = im**.82                                                      # abre sombras
-    l = im @ np.array([.2126,.7152,.0722], np.float32)
-    n = 7; t = l*n; q = (np.floor(t) + np.clip((t-np.floor(t)-.5)*4+.5,0,1))/n   # bandas de acuarela
-    im = im * ((l*.45 + q*.55 + .01)/(l+.01))[...,None]
-    l = im @ np.array([.2126,.7152,.0722], np.float32)
-    im = np.clip(l[...,None] + (im-l[...,None])*1.3, 0, 1)
-    sh = (1-l[...,None])**2; hi = l[...,None]**2
-    im = np.clip(im + sh*np.array([-.01,.015,.055]) + hi*np.array([.05,.02,-.03]), 0, 1)
-    bright = Image.fromarray((np.clip((im-.74)/.26,0,1)*255).astype(np.uint8))
-    for rad,k in ((6,.35),(22,.3),(60,.2)):
-        g = np.asarray(bright.filter(ImageFilter.GaussianBlur(rad))).astype(np.float32)/255
-        im = 1-(1-im)*(1-np.clip(g*k*1.4,0,1))
-    inkc = np.array([.09,.055,.09], np.float32)
-    w_ = (ink*.9)[...,None]; im = im*(1-w_) + inkc*w_
-    h,w = l.shape; yy,xx = np.mgrid[0:h,0:w]
-    v = 1-.3*np.clip((((xx-w/2)/(w/2))**2+((yy-h/2)/(h/2))**2)-.45,0,1)
-    rng = np.random.default_rng(seed)
-    paper = Image.fromarray((rng.random((h//3,w//3))*255).astype(np.uint8)).resize((w,h), Image.BICUBIC)
-    paper = (np.asarray(paper).astype(np.float32)/255-.5)*.07
-    im = np.clip(im*v[...,None]*(1+paper[...,None]), 0, 1)
-    Image.fromarray((im*255).astype(np.uint8)).save(path.replace(".png",".jpg"), quality=88)
-    os.remove(path)
-
 def render(name, w=1080, h=864, samples=40):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
@@ -667,9 +635,10 @@ def render(name, w=1080, h=864, samples=40):
     sc.render.resolution_x, sc.render.resolution_y = w,h
     sc.view_settings.view_transform = "AgX"; sc.view_settings.exposure = .55
     sc.view_settings.look = "AgX - Medium High Contrast"
+    os.makedirs(OUT, exist_ok=True)
     p = os.path.join(OUT, name+".png"); sc.render.filepath = p
     bpy.ops.render.render(write_still=True)
-    post(p)
+    sketch(p, os.path.join(os.path.dirname(OUT), "img", name+".jpg"))
 
 ALL = [k[2:] for k in list(globals()) if k.startswith("s_")]
 if __name__ == "__main__":

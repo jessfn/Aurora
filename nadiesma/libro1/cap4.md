@@ -1,4 +1,4 @@
-# 6.5|Lo que vio la que muerde|ret_lia
+# 6.5|Lo que vio la que muerde|escalera
 
 *Esto no lo vi yo. Me lo contó Lía después, en desorden, mientras contaba tapas, y yo lo acomodé. Lo que dice que ella era muy valiente lo dejé tal cual porque me obligó.*
 
@@ -68,7 +68,7 @@ La señora abrió la boca, la cerró, y siguió tejiendo.
 
 —Tómate el atole —dijo.
 
-# 9.5|La posada de los que esperan|ret_remedios
+# 9.5|La posada de los que esperan|posada
 
 —No pueden ir a la Biblioteca así —dijo doña Remedios—. Tú estás en los huesos de memoria y ella trae hambre de ochenta años.
 
@@ -122,7 +122,7 @@ Cuando nos íbamos, el bombero me detuvo en la puerta.
 
 —Oye. Si pasas junto al farolero, salúdalo de nuestra parte. Lleva cuatro años viniendo a sentarse en esa silla. —Señaló la cabecera—. Nunca come. Nada más pone un plato extra, lo mira, y se va.
 
-# 17.5|Expediente Lía (hojas sueltas)|ret_chema
+# 17.5|Expediente Lía (hojas sueltas)|expediente
 
 *Copiado de la libreta treinta y ocho de José María Ortiz, alias Chema, con su permiso y con la condición de que no corrija nada.*
 

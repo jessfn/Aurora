@@ -13,18 +13,6 @@ const chapters = fs.readdirSync(D).filter(f=>/^cap\d\.md$/.test(f))
     return {order:+n,title,art:arts.split(','),html}; })
   .sort((a,b)=>a.order-b.order);
 
-const cast = [
- ['ret_mateo','Mateo Torres','13 años. Pelo negro y lacio que le cae sobre las orejas, ojos cafés, suéter azul y una cicatriz de media luna en la rodilla. Desobedece a la primera y voltea cuando le dicen que no voltee.'],
- ['ret_lia','Lía Torres','8 años. Dos coletas con listones rojos, ojos cafés, vestido amarillo que no se quita ni en enero. Clasifica tapas y muerde.'],
- ['ret_jacinta','Jacinta','13 años desde hace ochenta. Trenza rojiza, ojos verdes, pecas, vestido verde remendado y botas de hombre rellenas de periódico. Mastica canela.'],
- ['ret_chema','Chema (José María Ortiz)','13 años. Redondo, lentes de armazón grueso, ojos azules y suéter rojo tejido por su abuela. Asmático. Treinta y ocho libretas y ninguna mentira.'],
- ['ret_remedios','Doña Remedios','Edad desconocida. Chongo blanco, lentes redondos, chal morado. Compra, vende, guarda y no fía.'],
- ['ret_papa','El farolero','Altísimo, barba oscura, camisa color ocre arremangada, manos de carpintero y una uña morada.'],
-];
-const castHtml = cast.map(([k,n,d],i)=>`<section class="cast"><div class="n">${i?'':'Quién es quién'}</div><img src="${img(k)}"><h3>${n}</h3><p>${d}</p></section>`);
-// el retrato del farolero revela el secreto: va al final del libro
-const early = castHtml.slice(0,5).join(''), late = castHtml[5];
-
 const html = `<!DOCTYPE html><html lang="es"><meta charset="utf-8"><style>
 @page{size:148mm 210mm;margin:16mm 15mm 17mm;@bottom-center{content:counter(page);font:8pt 'Bitstream Charter',serif}}
 @page :left{@top-center{content:"JESS R.G.";font:7.5pt 'Bitstream Charter',serif;letter-spacing:3px;color:#444}}
@@ -69,10 +57,8 @@ blockquote{margin:4mm 6mm;text-align:center;font-style:italic;break-inside:avoid
 <p>Queda prohibida la reproducción total o parcial de esta obra sin la autorización escrita de su autor.</p>
 <p>Esta es una obra de ficción. Los nombres, personajes, lugares y sucesos son producto de la imaginación.</p></div>
 <div class="toc"><h2>ÍNDICE</h2>${chapters.map((c,i)=>`<div>${i+1}. ${c.title}</div>`).join('')}</div>
-${early}
 ${chapters.map((c,i)=>{ const extra=c.art.slice(1).map(a=>`<figure><img src="${img(a)}"></figure>`).join('');
-  return `<section class="ch"><header><div class="n">Capítulo ${i+1}</div><h2>${c.title}</h2><img ${c.art[0].startsWith('ret_')?'class="r"':''} src="${img(c.art[0])}"></header><div class="body">${c.html.join('\n')}</div>${i===chapters.length-1?'<div class="end">FIN DEL LIBRO UNO<br><br>Continúa en <i>Los que recuerdan</i></div>':''}</section>`; }).join('')}
-${late}
+  return `<section class="ch"><header><div class="n">Capítulo ${i+1}</div><h2>${c.title}</h2><img src="${img(c.art[0])}"></header><div class="body">${c.html.join('\n')}</div>${i===chapters.length-1?'<div class="end">FIN DEL LIBRO UNO<br><br>Continúa en <i>Los que recuerdan</i></div>':''}</section>`; }).join('')}
 <div class="back"><div class="frame"><p style="font-size:15pt;font-style:italic">«El día que cumplí trece años,<br>mi mamá puso tres platos en la mesa.»</p>
 <p style="margin-top:9mm">Cuando Mateo sopla las velas, su hermana Lía desaparece. No se la llevan: la olvidan. Su madre no sabe quién es, las fotos tienen un hueco y a él mismo se le está borrando su cara.</p>
 <p>Para traerla de vuelta deberá bajar a Nadiesma, la ciudad de todo lo que el mundo dejó de recordar, donde cada paso se paga con un recuerdo.</p>

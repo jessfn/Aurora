@@ -2,17 +2,17 @@
 
 El día que cumplí trece años, mi mamá puso tres platos en la mesa.
 
-No tenía nada de raro. En casa siempre éramos tres: mamá, mi hermana Lía y yo. Mamá ponía los platos sin mirar, igual que respiraba: el blanco para ella, el de la orilla azul para mí y el amarillo, el que tenía una grieta con forma de rayo, para Lía.
+No tenía nada de raro. En casa siempre éramos tres: mamá, mi hermana Lía y yo, Mateo Torres, flaco, con las orejas un poco salidas, los ojos cafés y un pelo negro y lacio que no obedece ni mojado. Mamá ponía los platos sin mirar, igual que respiraba: el blanco para ella, el de la orilla azul para mí y el amarillo, el que tenía una grieta con forma de rayo, para Lía.
 
 Lo raro, hasta esa tarde, era Lía.
 
-Mi hermana tenía ocho años, dos coletas amarradas con listones rojos que nunca quedaban a la misma altura y un vestido amarillo que se negaba a quitarse, aunque fuera enero. Coleccionaba tapas de botella en una lata de galletas. Las tenía clasificadas en «comunes», «raras» y «legendarias», y si tocabas una legendaria sin permiso, te mordía. No es una forma de hablar. Tengo la marca.
+Mi hermana tenía ocho años, dos coletas amarradas con listones rojos que nunca quedaban a la misma altura y un vestido amarillo de lunares blancos que se negaba a quitarse, aunque fuera enero. Tenía los cachetes redondos, las cejas siempre fruncidas, como si alguien le debiera dinero, y una risa tan grande que no se entendía dónde la guardaba. Coleccionaba tapas de botella en una lata de galletas. Las tenía clasificadas en «comunes», «raras» y «legendarias», y si tocabas una legendaria sin permiso, te mordía. No es una forma de hablar. Tengo la marca.
 
 Esa mañana me despertó poniéndome un calcetín mojado en la cara.
 
 —¡Feliz cumpleaños, apestoso! —gritó, y salió corriendo por el pasillo con la risa rebotando en las paredes.
 
-La perseguí hasta la cocina. Se escondió detrás de mamá, que estaba batiendo la leche para el pastel y cantaba la canción que siempre canta cuando cocina, esa que habla de un barquito que no sabe volver. Mamá usaba su vestido color vino, el de los días importantes, y llevaba el pelo recogido en un chongo atravesado por un lápiz porque nunca encontraba sus pasadores.
+La perseguí hasta la cocina, todavía en calcetas y con mi suéter azul de franjas blancas a medio poner. Se escondió detrás de mamá, que estaba batiendo la leche para el pastel y cantaba la canción que siempre canta cuando cocina, esa que habla de un barquito que no sabe volver. Mamá usaba su vestido color vino, el de los días importantes, y llevaba el pelo recogido en un chongo atravesado por un lápiz porque nunca encontraba sus pasadores.
 
 —Dile algo —exigí, con el calcetín colgando de la mano.
 
@@ -136,7 +136,7 @@ No dormí. A las siete amaneció detrás de las nubes, y tracé una raya en la e
 
 A las siete y cuarto alguien tocó en mi ventana con el código secreto, que es tres golpes, pausa, un golpe. Era Chema.
 
-Chema es redondo, de lentes de armazón grueso, ojos azules siempre muy abiertos y un suéter rojo que su abuela le teje de nuevo cada año, exactamente igual pero una talla más grande. Tiene asma y una memoria que él llama «defectuosa», por eso apunta todo. Apunta cuántas veces tose el maestro. Apunta qué comió el martes. En su casa hay treinta y seis libretas numeradas, y cada noche lee una página al azar para «no perder la práctica».
+Chema es redondo, moreno, de pelo apretado y lentes redondos que se le resbalan por la nariz, detrás de los cuales hay unos ojos azules siempre muy abiertos. Usa un suéter rojo con un zigzag color crema que su abuela le teje de nuevo cada año, exactamente igual pero una talla más grande. Tiene asma y una memoria que él llama «defectuosa», por eso apunta todo. Apunta cuántas veces tose el maestro. Apunta qué comió el martes. En su casa hay treinta y seis libretas numeradas, y cada noche lee una página al azar para «no perder la práctica».
 
 —Te ves horrible —dijo, metiendo medio cuerpo por la ventana—. ¿Te cayó mal el pastel?
 
@@ -208,7 +208,7 @@ No se quedaron sin pilas. La luz se fue hacia delante, como agua por una colader
 
 —No metas nada que te duela perder —dijo una voz detrás de nosotros.
 
-Chema gritó. Se encendió una llamita. Sentada sobre un baúl, sosteniendo un cabo de vela, había una niña más o menos de mi edad. Tenía una trenza rojiza, gruesa, caída sobre un hombro y rematada con un listón rojo descolorido. Tenía la nariz llena de pecas, unos ojos verdes que no parpadeaban lo suficiente, un vestido verde pasado de moda, remendado en los codos, y unas botas de hombre tan grandes que les había metido periódico. Mordisqueaba un palito de canela.
+Chema gritó. Se encendió una llamita. Sentada sobre un baúl, sosteniendo un cabo de vela, había una niña más o menos de mi edad. Tenía una trenza rojiza, gruesa, caída sobre un hombro y rematada con un listón rojo descolorido. Tenía la nariz llena de pecas, unos ojos verdes que no parpadeaban lo suficiente, un vestido verde de rayas, largo y pasado de moda, con cuello blanco, una fila de botones de hueso y los codos remendados, y unas botas de hombre tan grandes que les había metido periódico. Mordisqueaba un palito de canela.
 
 Era la niña del cuaderno.
 

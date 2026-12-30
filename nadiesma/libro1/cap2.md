@@ -154,7 +154,7 @@ Hubo un silencio larguísimo.
 
 *Sssh. Sssh.* Se fue.
 
-La señora encendió la luz. Era redonda, con el pelo blanco recogido en un chongo, lentes redondos en la punta de la nariz y un chal morado lleno de bolitas. Me miró por encima de los cristales y suspiró.
+La señora encendió la luz. Era redonda como una tetera, con el pelo blanco muy restirado y recogido en un chongo, lentes redondos en la punta de la nariz y una boca acostumbrada a regatear. Sobre una blusa de lunares y una falda oscura llevaba un chal morado en zigzag, lleno de bolitas, con flecos que se mecían cuando hablaba, prendido al pecho con un broche dorado del tamaño de una galleta. Me miró por encima de los cristales y suspiró.
 
 —Otra vez tú.
 

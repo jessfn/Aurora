@@ -6,6 +6,7 @@ const img = k => `data:image/jpeg;base64,${fs.readFileSync(path.join(D,'img',k+'
 const b64 = (f,t) => `data:${t};base64,${fs.readFileSync(path.join(D,f)).toString('base64')}`;
 const logo = b64('img/logo.png','image/png');
 const fuente = b64('fonts/almendra-latin-700-italic.woff2','font/woff2');
+const firma = b64('fonts/great-vibes-latin-400-normal.woff2','font/woff2');
 const inline = t => t.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>');
 
 const chapters = fs.readdirSync(D).filter(f=>/^cap\d\.md$/.test(f))
@@ -16,9 +17,15 @@ const chapters = fs.readdirSync(D).filter(f=>/^cap\d\.md$/.test(f))
     return {order:+n,title,art:arts.split(','),html}; })
   .sort((a,b)=>a.order-b.order);
 
+const cubierta = `<div class="full cover"><img src="${img('portada')}"><div class="shade"></div><img class="logo" src="${logo}">
+<div class="sub">El Tercer Plato</div>
+<div class="by"><div style="font-size:8.5pt;letter-spacing:5px">ESCRITO POR</div>
+<div style="font-size:34pt;letter-spacing:8px;font-weight:bold;line-height:1.15">JESS</div>
+<div class="firma" style="font-size:20pt">Jesús Ríos Gómez</div></div></div>`;
+
 const html = `<!DOCTYPE html><html lang="es"><meta charset="utf-8"><style>
 @page{size:148mm 210mm;margin:16mm 15mm 17mm;@bottom-center{content:counter(page);font:8pt 'Bitstream Charter',serif}}
-@page :left{@top-center{content:"JESS R.G.";font:7.5pt 'Bitstream Charter',serif;letter-spacing:3px;color:#444}}
+@page :left{@top-center{content:"JESS";font:7.5pt 'Bitstream Charter',serif;letter-spacing:3px;color:#444}}
 @page :right{@top-center{content:"NADIESMA · EL TERCER PLATO";font:7.5pt 'Bitstream Charter',serif;letter-spacing:3px;color:#444}}
 @page front{@top-center{content:none}@bottom-center{content:none}}
 @page full{margin:0;@top-center{content:none}@bottom-center{content:none}}
@@ -27,6 +34,8 @@ body{font-family:'Bitstream Charter',serif;font-size:11.6pt;line-height:1.6;colo
 .full{page:full;position:relative;height:210mm;width:148mm;break-after:page;overflow:hidden}
 .full img{width:100%;height:100%;object-fit:cover;display:block}
 @font-face{font-family:'Subtitulo';src:url(${fuente})}
+@font-face{font-family:'Firma';src:url(${firma})}
+.firma{font-family:'Firma';text-align:center;text-indent:0;line-height:1.3}
 .cover .shade{position:absolute;inset:0;background:linear-gradient(rgba(52,50,50,.92) 0%,rgba(70,68,66,.78) 27%,rgba(80,78,76,0) 48%,rgba(20,20,22,0) 70%,rgba(16,16,18,.93) 100%)}
 .cover .logo{position:absolute;width:91%;height:auto;left:4.5%;top:9mm;object-fit:contain;filter:drop-shadow(0 0 5px rgba(255,255,255,.35)) drop-shadow(0 4px 7px rgba(0,0,0,.75))}
 .cover .sub{position:absolute;left:0;right:0;top:77mm;text-align:center;font-family:'Subtitulo';font-size:33pt;color:#fff;text-shadow:0 0 12px rgba(0,0,0,.9),0 2px 4px #000}
@@ -55,28 +64,34 @@ blockquote{margin:4mm 6mm;text-align:center;font-style:italic;break-inside:avoid
 .cast h3{margin:0 0 2mm;font-size:16pt}.cast p{text-align:center;text-indent:0;margin:0 6mm}
 .end{text-align:center;margin-top:12mm;letter-spacing:3px;font-size:9pt}
 </style><body>
-<div class="full cover"><img src="${img('portada')}"><div class="shade"></div><img class="logo" src="${logo}">
-<div class="sub">El Tercer Plato</div>
-<div class="by"><div style="font-size:30pt;letter-spacing:9px;font-weight:bold">JESS</div><div style="font-size:16pt;letter-spacing:8px">R.G.</div><div style="font-size:8pt;letter-spacing:6px;margin-top:3mm">LIBRO UNO</div></div></div>
+<div class="full"><img src="%%CUBIERTA%%"></div>
 <div class="title"><img src="${logo}" style="width:100%"><p class="sub2">El Tercer Plato</p>
-<div class="author">JESS R.G.</div>
-<p style="text-align:center;text-indent:0;margin-top:28mm">Para quien todavía<br>se acuerda de alguien.</p></div>
-<div class="legal"><p><b>Nadiesma · Libro uno: El Tercer Plato</b></p>
-<p>© 2026 Jess R.G.<br>Todos los derechos reservados.</p>
+<div style="margin-top:13mm;font-size:8pt;letter-spacing:4px">ESCRITO POR</div><div class="author" style="margin-top:1mm">JESS</div><div class="firma" style="font-size:19pt">Jesús Ríos Gómez</div>
+<p style="text-align:center;text-indent:0;margin-top:16mm">Para quien todavía<br>se acuerda de alguien.</p></div>
+<div class="legal"><p><b>Nadiesma · El Tercer Plato</b></p>
+<p>© 2026 Jesús Ríos Gómez (Jess)<br>Todos los derechos reservados.</p>
 <p>Queda prohibida la reproducción total o parcial de esta obra sin la autorización escrita de su autor.</p>
 <p>Esta es una obra de ficción. Los nombres, personajes, lugares y sucesos son producto de la imaginación.</p></div>
 <div class="toc"><h2>ÍNDICE</h2>${chapters.map((c,i)=>`<div>${i+1}. ${c.title}</div>`).join('')}</div>
 ${chapters.map((c,i)=>{ const extra=c.art.slice(1).map(a=>`<figure><img src="${img(a)}"></figure>`).join('');
-  return `<section class="ch"><header><div class="n">Capítulo ${i+1}</div><h2>${c.title}</h2><img src="${img(c.art[0])}"></header><div class="body">${c.html.join('\n')}</div>${i===chapters.length-1?'<div class="end">FIN DEL LIBRO UNO<br><br>Continúa en <i>Los que recuerdan</i></div>':''}</section>`; }).join('')}
+  return `<section class="ch"><header><div class="n">Capítulo ${i+1}</div><h2>${c.title}</h2><img src="${img(c.art[0])}"></header><div class="body">${c.html.join('\n')}</div>${i===chapters.length-1?'<div class="end">FIN</div>':''}</section>`; }).join('')}
 <div class="back"><div class="frame"><p style="font-size:15pt;font-style:italic">«El día que cumplí trece años,<br>mi mamá puso tres platos en la mesa.»</p>
 <p style="margin-top:9mm">Cuando Mateo sopla las velas, su hermana Lía desaparece. No se la llevan: la olvidan. Su madre no sabe quién es, las fotos tienen un hueco y a él mismo se le está borrando su cara.</p>
 <p>Para traerla de vuelta deberá bajar a Nadiesma, la ciudad de todo lo que el mundo dejó de recordar, donde cada paso se paga con un recuerdo.</p>
 <p><b>Tiene tres amaneceres. Y ya ha estado ahí antes.</b></p>
-<p style="margin-top:8mm;font-size:17pt;letter-spacing:5px">JESS R.G.</p>
-<img src="${logo}" style="width:62%;margin-top:6mm"><p style="letter-spacing:4px;font-size:8.5pt">LIBRO UNO</p></div></div>
+<p style="margin-top:8mm;font-size:17pt;letter-spacing:5px">JESS</p>
+<img src="${logo}" style="width:62%;margin-top:6mm"></div></div>
 </body></html>`;
 
-(async()=>{ const b=await chromium.launch(), p=await b.newPage();
-  await p.setContent(html,{waitUntil:'load'}); await p.evaluate(()=>document.fonts.ready);
+(async()=>{ const b=await chromium.launch();
+  const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+  const c = await b.newPage({viewport:{width:559,height:794},deviceScaleFactor:3.2});
+  await c.setContent(`<!DOCTYPE html><meta charset="utf-8"><style>${css} body{width:559px;height:794px;overflow:hidden}</style><body>${cubierta}</body>`,{waitUntil:'load'});
+  await c.evaluate(()=>document.fonts.ready);
+  const jpg = await c.screenshot({type:'jpeg',quality:92});
+  fs.writeFileSync(path.join(D,'Nadiesma-Portada.jpg'), jpg);
+  const p = await b.newPage();
+  await p.setContent(html.replace('%%CUBIERTA%%','data:image/jpeg;base64,'+jpg.toString('base64')),{waitUntil:'load'});
+  await p.evaluate(()=>document.fonts.ready);
   await p.pdf({path:path.join(D,'Nadiesma-Libro1.pdf'),preferCSSPageSize:true,printBackground:true});
   await b.close(); })();

@@ -1,4 +1,4 @@
-# Nadiesma, de Jess R.G.
+# Nadiesma, de Jess (Jesús Ríos Gómez)
 
 Libro uno: **El tercer plato** → [`libro1/Nadiesma-Libro1.pdf`](libro1/Nadiesma-Libro1.pdf)
 

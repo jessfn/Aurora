@@ -108,7 +108,7 @@ class Sastre:
             return lim < self.v[i].y < self.neck + neck
         return self.shell(m_name, keep, off, m, smooth=16)
 
-    def trousers(self, m, off=.11, low=None):
+    def trousers(self, m, off=.05, low=None):
         lo = self.ankle + .25 if low is None else low
         return self.shell("pantalon", lambda i: self.arm.get(i, 0) < .3 and self.hand.get(i, 0) < .3 and lo < self.v[i].y < self.waist, off, m)
 
@@ -161,6 +161,56 @@ class Sastre:
         faces = [(j*(nx+1)+i, (j+1)*(nx+1)+i, (j+1)*(nx+1)+i+1, j*(nx+1)+i+1) for j in range(ny) for i in range(nx)]
         return self._obj(name, verts, faces, verts, m)
 
+    def shawl(self, m, strand, fringe, gold, off=.2):
+        """Chal tejido: cae de los hombros, se abre en V, se prende al pecho y termina en pico atrás."""
+        n, rows = 120, 28
+        pts = [self.posed[i] for f, _ in self.faces for i in f if self.head.get(i, 0) < .35 and self.hand.get(i, 0) < .3]
+        for o in self.parts: pts += [v.co for v in o.data.vertices]
+        top, pin = self.neck - .12, self.chest - .25
+        cz = sum(p.z for p in pts if abs(p.y - self.chest) < .3) / max(1, sum(abs(p.y - self.chest) < .3 for p in pts))
+        def bottom(a):                    # a = 0 al frente, pi atrás
+            d = abs(math.atan2(math.sin(a), math.cos(a)))
+            front = max(0, 1 - abs(d - .25)/.55); back = max(0, 1 - (math.pi - d)/1.3)
+            return self.chest - .85 - 1.15*front - 1.5*back
+        def radius(y, a):
+            best = .0
+            for p in pts:
+                if abs(p.y - y) < .2:
+                    x, z = p.x, p.z - cz; r = math.hypot(x, z)
+                    if r > best and math.cos(math.atan2(x, z) - a) > .985: best = r
+            return best
+        angs = [2*math.pi*k/n for k in range(n)]
+        low = [bottom(a) for a in angs]
+        grid = []
+        for j in range(rows+1):
+            t = j/rows
+            ys = [top - .1*math.cos(a)*(1-t) + (low[k]-top)*t for k, a in enumerate(angs)]
+            rad = [radius(ys[k], a) for k, a in enumerate(angs)]
+            for _ in range(5): rad = [max(rad[k], (rad[k-2]+rad[k-1]+rad[k]+rad[(k+1)%n]+rad[(k+2)%n])/5) for k in range(n)]
+            if grid: rad = [max(rad[k], grid[-1][1][k]*.965) for k in range(n)]
+            grid.append((ys, rad))
+        verts = []
+        for j, (ys, rad) in enumerate(grid):
+            t = j/rows
+            for k, a in enumerate(angs):
+                r = rad[k] + off + .09*math.sin(a*19 + 2*math.sin(a*4))*t
+                verts.append(Vector((math.sin(a)*r, ys[k], cz + math.cos(a)*r)))
+        faces = []
+        for j in range(rows):
+            for k in range(n):
+                q = (j*n+k, (j+1)*n+k, (j+1)*n+(k+1)%n, j*n+(k+1)%n)
+                c = sum((verts[i] for i in q), Vector())/4
+                ang = abs(math.atan2(c.x, c.z - cz))
+                gap = .62*max(0, (c.y - pin)/(top - pin)) if c.y > pin else .2*min(1, (pin - c.y)/1.2)
+                if c.z > cz and ang < gap: continue
+                faces.append(q)
+        self._obj("chal", verts, faces, verts, m)
+        for k in range(n):                    # flecos en la orilla
+            p = verts[rows*n+k]; R = random.Random(k)
+            strand([p, p + Vector((R.uniform(-.05,.05), -R.uniform(.4,.65), R.uniform(-.02,.05)))], .032, fringe)
+        j = min(range(rows+1), key=lambda j: abs(grid[j][0][0] - pin))
+        self.disc(verts[j*n] + Vector((0, 0, .22)), .24, gold, .14)
+
     def disc(self, at, r, m, depth=.08):
         n = 16
         v = [at + Vector((math.cos(2*math.pi*k/n)*r, math.sin(2*math.pi*k/n)*r, 0)) for k in range(n)]
@@ -174,20 +224,18 @@ def vestir(name, S, strand, flat):
     R = random.Random(len(name)*13)
     F = lambda key, col, kind="liso", second=None, freq=1.0: fabric(f"{name}_{key}", col, kind, second, freq)
     hem_knee = S.knee - .15
-    def collar(m, y=None, w=.22, off=.24): S.band("cuello", (S.neck if y is None else y) - .05, m, w, off)
+    def collar(m, y=None, w=.12, off=.15): S.band("cuello", (S.neck if y is None else y) - .08, m, min(w, .16), min(off, .23))
     def buttons(m, n, y0, y1, off):
         for k in range(n): S.disc(S.front(0, y0 + (y1-y0)*k/max(1, n-1), off), .09, m)
     if name == "mateo":          # suéter azul tejido con franja, pantalón de mezclilla
         knit = fabric(f"{name}_sueter", (.04,.14,.45), "banda", (.75,.73,.65), S.chest)
         S.trousers(F("jeans", (.025,.04,.09)))
-        S.top(knit, .1, .93, neck=-.1)
-        collar(F("resorte", (.02,.05,.2)), off=.16); S.cuffs(F("resorte2", (.02,.05,.2)), .9, .14)
-        S.band("cintura", S.waist-.3, F("resorte3", (.02,.05,.2)), .18, .17)
+        S.top(knit, .12, .93, bottom=S.waist-.75, neck=-.1)
+        collar(F("resorte", (.02,.05,.2)), off=.16)
     elif name == "lia":          # vestido amarillo de lunares con cuello blanco
         d = F("vestido", (.9,.62,.05), "lunares", (.98,.95,.8))
         S.top(d, .08, .3, bottom=S.waist-.5); S.skirt(d, hem_knee, 1.1, 14, .11)
-        collar(F("cuello", (.9,.9,.88)), off=.2); S.band("cinto", S.waist+.05, F("cinto", (.4,.02,.03)), .13, .27)
-        pass
+        collar(F("cuello", (.9,.9,.88)), off=.2); S.band("cinto", S.waist+.05, F("cinto", (.4,.02,.03)), .13, .15)
     elif name == "jacinta":      # vestido antiguo, remendado y largo
         d = F("vestido", (.025,.14,.075), "rayas", (.05,.22,.12))
         S.top(d, .08, .93, bottom=S.waist-.5); S.skirt(d, S.knee-1.3, 1.3, 20, .09)
@@ -198,15 +246,14 @@ def vestir(name, S, strand, flat):
         S.band("cinto", S.waist+.05, F("cinto", (.1,.05,.02)), .11, .28)
     elif name == "chema":        # suéter rojo de la abuela, una talla más grande
         knit = F("sueter", (.5,.025,.02), "zigzag", (.82,.62,.4))
-        S.trousers(F("pana", (.07,.05,.025), "rayas", (.11,.08,.04)), .18)
+        S.trousers(F("pana", (.07,.05,.025), "rayas", (.11,.08,.04)), .08)
         S.top(knit, .19, .95, bottom=S.waist-.9, neck=-.05)
-        collar(F("resorte", (.25,.01,.01)), off=.26); S.cuffs(F("resorte2", (.25,.01,.01)), .93, .24)
-        S.band("cintura", S.waist-.8, F("resorte3", (.25,.01,.01)), .22, .27)
+        collar(F("resorte", (.25,.01,.01)), off=.26)
     elif name == "papa":         # camisa ocre de cuadros arremangada y delantal de carpintero
         cam = F("camisa", (.48,.27,.07), "cuadros", (.16,.08,.02))
-        S.trousers(F("jeans", (.04,.07,.15)), .14)
+        S.trousers(F("jeans", (.04,.07,.15)), .06)
         S.top(cam, .1, .58, bottom=S.waist-.3)
-        S.cuffs(F("doblez", (.6,.38,.12)), .56, .17, .05)
+
         collar(F("cuello", (.55,.33,.1)), off=.25)
         buttons(F("boton", (.1,.06,.03)), 4, S.chest-.5, S.neck-.6, .25)
         apron = F("delantal", (.11,.055,.022))
@@ -221,19 +268,7 @@ def vestir(name, S, strand, flat):
     elif name == "remedios":     # blusa, falda larga y chal morado con flecos
         S.top(F("blusa", (.7,.66,.55), "lunares", (.2,.12,.22), 1.4), .08, .85, bottom=S.waist-.6)
         S.skirt(F("falda", (.06,.035,.08), "cuadros", (.12,.06,.15), .8), S.ankle+.9, 1.2, 22, .07)
-        shawl = F("chal", (.2,.04,.28), "zigzag", (.4,.2,.5), 1.5)
-        def keep(i):
-            p = S.v[i]
-            if S.head.get(i,0) > .35: return False
-            if S.arm.get(i,0) > .5: return S.t_arm(i) < .42
-            return S.chest - .9 + abs(p.x)*.75 < p.y < S.neck - .15
-        S.shell("chal", keep, .24, shawl, hide=False)
-        fl = flat((.25,.06,.34), .9)
-        for k in range(46):
-            x = -1.6 + 3.2*k/45; y = S.chest - .85 + abs(x)*.75
-            if y > S.neck - .6: continue
-            a = S.front(x, y, .28); strand([a, a + Vector((R.uniform(-.05,.05), -R.uniform(.35,.55), .04))], .028, fl)
-        S.disc(S.front(0, S.chest-.15, .33), .2, flat((.7,.5,.15), .25, 1), .12)
+        S.shawl(F("chal", (.17,.035,.25), "zigzag", (.36,.17,.45), 1.5), strand, flat((.25,.06,.34), .9), flat((.7,.5,.15), .25, 1))
     else:                        # gente de Nadiesma: abrigo y ropa gris de otra época
         coat = F("abrigo", (.16,.16,.18), "rayas", (.24,.24,.26), .7)
         S.trousers(F("pant", (.06,.06,.07)))

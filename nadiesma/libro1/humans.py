@@ -72,17 +72,23 @@ def pose(v, sit):
     for side, tag, sx in (("l", "L", 1), ("r", "R", -1)):
         sh, hand = centroid(v, f"joint-{side}-shoulder"), centroid(v, f"joint-{side}-hand")
         d = hand - sh
-        delta = math.atan2(abs(d.x), -d.y) - math.radians(9)
-        steps.append((chain(rf"(upperarm|lowerarm|wrist|metacarpal|finger).*\.{tag}$"), sh, Matrix.Rotation(-sx*delta, 3, "Z")))
+        delta = math.atan2(abs(d.x), -d.y) - math.radians(11)
+        steps.append((chain(rf"(upperarm|lowerarm|wrist|metacarpal|finger).*\.{tag}$"), sh, (-sx*delta, "Z")))
         if sit:
             hip = centroid(v, f"joint-{side}-upper-leg"); knee = centroid(v, f"joint-{side}-knee")
-            R1 = Matrix.Rotation(math.radians(-86), 3, "X")
-            steps.append((chain(rf"(upperleg|lowerleg|foot|toe).*\.{tag}$"), hip, R1))
-            steps.append((chain(rf"(lowerleg|foot|toe).*\.{tag}$"), hip + R1 @ (knee - hip), Matrix.Rotation(math.radians(82), 3, "X")))
+            R1 = Matrix.Rotation(math.radians(-86), 3, "X"); a1 = (math.radians(-86), "X")
+            steps.append((chain(rf"(upperleg|lowerleg|foot|toe).*\.{tag}$"), hip, a1))
+            steps.append((chain(rf"(lowerleg|foot|toe).*\.{tag}$"), hip + R1 @ (knee - hip), (math.radians(82), "X")))
     def apply(p, ws):
         for (table, piv, R), w in zip(steps, ws):
-            if w > 1e-4: p = p.lerp(piv + R @ (p - piv), w)
+            if w > 1e-4: p = piv + Matrix.Rotation(R[0]*w, 3, R[1]) @ (p - piv)
+        # estrecha los hombros: la pose original los deja muy anchos
+        k = max(0.0, min(1.0, (p.y - low)/(high - low))); k = k*k*(3-2*k)
+        if abs(p.x) > lim: p = Vector((math.copysign(lim + (abs(p.x)-lim)*(1 - .42*k), p.x), p.y - (abs(p.x)-lim)*.22*k, p.z))
         return p
+    neck_y, hip_y = centroid(v, "joint-neck").y, centroid(v, "joint-l-upper-leg").y
+    low, high = hip_y + .42*(neck_y-hip_y), hip_y + .85*(neck_y-hip_y)
+    lim = .58*abs(centroid(v, "joint-l-shoulder").x)
     return apply, [t for t, _, _ in steps]
 
 # ---------- materiales ----------

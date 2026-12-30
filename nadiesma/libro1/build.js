@@ -37,8 +37,8 @@ body{font-family:'Bitstream Charter',serif;font-size:11.6pt;line-height:1.6;colo
 @font-face{font-family:'Firma';src:url(${firma})}
 .firma{font-family:'Firma';text-align:center;text-indent:0;line-height:1.3}
 .cover .shade{position:absolute;inset:0;background:linear-gradient(rgba(52,50,50,.92) 0%,rgba(70,68,66,.78) 27%,rgba(80,78,76,0) 48%,rgba(20,20,22,0) 70%,rgba(16,16,18,.93) 100%)}
-.cover .logo{position:absolute;width:91%;height:auto;left:4.5%;top:9mm;object-fit:contain;filter:drop-shadow(0 0 5px rgba(255,255,255,.35)) drop-shadow(0 4px 7px rgba(0,0,0,.75))}
-.cover .sub{position:absolute;left:0;right:0;top:71mm;text-align:center;font-family:'Subtitulo';font-size:33pt;color:#fff;text-shadow:0 0 12px rgba(0,0,0,.9),0 2px 4px #000}
+.cover .logo{position:absolute;width:70%;height:auto;left:15%;top:10mm;object-fit:contain;filter:drop-shadow(0 0 5px rgba(255,255,255,.35)) drop-shadow(0 4px 7px rgba(0,0,0,.75))}
+.cover .sub{position:absolute;right:13%;top:52mm;text-align:right;font-family:'Subtitulo';font-size:21pt;color:#fff;text-shadow:0 0 12px rgba(0,0,0,.9),0 2px 4px #000}
 .cover .by{position:absolute;left:0;right:0;bottom:9mm;text-align:center;color:#fff;text-shadow:0 2px 6px #000;line-height:1.1}
 .sub2{margin-top:-2mm;font-family:'Subtitulo';font-size:21pt;text-align:center;text-indent:0}
 .title,.toc,.legal{page:front;break-after:page;text-align:center}

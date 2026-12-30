@@ -10,6 +10,7 @@ from luz import luz, W, H
 
 D = os.path.dirname(os.path.abspath(__file__)); IN = sys.argv[1]; SAL = sys.argv[2]
 FPS = 30; DUR = 45.0
+FIN, SOPLO = 34.6, 8.55                   # entrada de la tarjeta final y soplido de velas
 rng = np.random.default_rng(7)
 
 def fuente(n, s): return ImageFont.truetype(os.path.join(IN, n+".ttf"), s)
@@ -113,16 +114,16 @@ def cuadro(t, i):
             img = mover(ESC[n], z0+(z1-z0)*(u*.7+.3*suave(u)), fx, fy)*f
             img *= 1 + .05*np.sin(t*13)*np.sin(t*7.3)     # parpadeo de vela
             if any(x <= t <= y for x, y, _ in TEXTOS): img = img*BAJO
-    if 8.55 <= t < 9.3:                                    # las velas se apagan: destello y oscuridad
-        img += np.exp(-(t-8.55)*9)*.9
-    if t >= 34.6:
-        u = (t-34.6)/(DUR-34.6)
-        img = mover(FINAL, 1.05-.05*suave(min(1, u*1.6)), .5, .35)*suave((t-34.6)/1.1)*suave((DUR-t)/1.0)
-        if t < 35.6: img += np.exp(-(t-34.6)*4)*.55*suave((t-34.6)/.08)
+    if SOPLO <= t < SOPLO+.75:                                    # las velas se apagan: destello y oscuridad
+        img += np.exp(-(t-SOPLO)*9)*.9
+    if t >= FIN:
+        u = (t-FIN)/(DUR-FIN)
+        img = mover(FINAL, 1.05-.05*suave(min(1, u*1.6)), .5, .35)*suave((t-FIN)/1.1)*suave((DUR-t)/1.0)
+        if t < FIN+1: img += np.exp(-(t-FIN)*4)*.55*suave((t-FIN)/.08)
     capas = [(x, y, c) for x, y, c in TEXTOS if x <= t <= y]
     capas += [(x, DUR-.4, c) for x, c in CRED if x <= t]
     rgb = np.clip(img, 0, 1)[..., None]*TINTE
-    p = polvo(t, .75 if t < 34.6 else .45)*suave((DUR-t)/1.0)
+    p = polvo(t, .75 if t < FIN else .45)*suave((DUR-t)/1.0)
     rgb = 1-(1-rgb)*(1-np.clip(p, 0, 1)[..., None]*ORO)
     for x, y, (m, h) in capas:
         al = suave((t-x)/.5)*suave((y-t)/.4)

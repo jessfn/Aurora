@@ -571,15 +571,15 @@ def s_portada():
         for i,(y,h) in enumerate(((6,5.5),(8.4,7),(10.6,8))):
             house(side*(3.3+R.uniform(0,.5)), y, R.uniform(1.6,2.2), h, tilt=side*R.uniform(.03,.09))
     roots(40, 10, 6, 11)
-    mateo((0,1.3,0), 1.12, 0); lantern((-.5,1.0,.95), .62, 14)
-    jacinta((-.95,2.3,0), 1.08, .25); lia((.82,1.9,0), .86, -.2)
-    sweeper((.55,7.5,0), 1.75)
+    mateo((0,1.6,0), 1.12, PI+.12); lantern((.5,1.5,.95), .62, 55)
+    jacinta((-.95,2.2,0), 1.08, PI-.2); lia((.95,2.1,0), .86, PI+.25)
+    sweeper((.15,7.5,0), 1.45)
     for i in range(30):
         t=i/30; envelope((2.0*math.sin(t*11), 3+t*4, 1.9+t*3.6), (R.uniform(-1,1),R.uniform(-1,1),t*9), .24)
     light((-2.2,-1.5,3.6), 75, (1,.92,.82), 1.0, "AREA", (0,1.5,1.5)); light((2.6,0,2.2), 30, (.7,.8,1), 1.5, "AREA", (0,1.5,1.4))
     light((0,11,5), 1500, (1,.7,.4), 1.5, "AREA", (0,0,2)); light((-6,6,11), 2500, (.5,.65,1), .4, "SPOT", (0,7,2), 45)
     fog(.016); dust(150,(0,5,3),(2.5,3,3), .01, 8)
-    camera((0,-3.0,1.55), (0,4,2.35), 38)
+    camera((0,-3.4,1.6), (0,4,2.95), 38)
 
 def render(name, w=1080, h=864, samples=40):
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -587,7 +587,7 @@ def render(name, w=1080, h=864, samples=40):
     wd = bpy.data.worlds.new("w"); sc.world = wd; wd.use_nodes = True
     bg = wd.node_tree.nodes["Background"]; bg.inputs["Color"].default_value = (.02,.035,.085,1)
     R.seed(1); globals()["s_"+name]()
-    if name == "portada": w,h,samples = 1240,1760,80
+    if name == "portada": w,h,samples = 1240,1760,56
     if name.startswith("ret_"): w,h,samples = 900,1080,56
     if not name.startswith("ret_"): light((-5,-6,8), 650, (.72,.8,1), 5, "AREA", (0,5,1))   # relleno para que se vea el color
     sc.render.engine = "CYCLES"; c = sc.cycles; c.volume_step_rate = 2.0; c.device = "CPU"; c.samples = samples

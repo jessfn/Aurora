@@ -3,6 +3,9 @@ const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const D = __dirname;
 const img = k => `data:image/jpeg;base64,${fs.readFileSync(path.join(D,'img',k+'.jpg')).toString('base64')}`;
+const b64 = (f,t) => `data:${t};base64,${fs.readFileSync(path.join(D,f)).toString('base64')}`;
+const logo = b64('img/logo.png','image/png');
+const fuente = b64('fonts/almendra-latin-700-italic.woff2','font/woff2');
 const inline = t => t.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>');
 
 const chapters = fs.readdirSync(D).filter(f=>/^cap\d\.md$/.test(f))
@@ -23,15 +26,19 @@ const html = `<!DOCTYPE html><html lang="es"><meta charset="utf-8"><style>
 body{font-family:'Bitstream Charter',serif;font-size:11.6pt;line-height:1.6;color:#111;margin:0;hyphens:auto}
 .full{page:full;position:relative;height:210mm;width:148mm;break-after:page;overflow:hidden}
 .full img{width:100%;height:100%;object-fit:cover;display:block}
-.cover div{position:absolute;left:12mm;right:12mm;text-align:center;color:#111;background:rgba(255,255,255,.93);border:2px solid #111;outline:.6px solid #111;outline-offset:2px;padding:3mm 0}
-.cover h1{font-size:38pt;letter-spacing:5px;margin:0;line-height:1.1}
+@font-face{font-family:'Subtitulo';src:url(${fuente})}
+.cover .shade{position:absolute;inset:0;background:linear-gradient(rgba(52,50,50,.92) 0%,rgba(70,68,66,.78) 27%,rgba(80,78,76,0) 48%,rgba(20,20,22,0) 70%,rgba(16,16,18,.93) 100%)}
+.cover .logo{position:absolute;width:91%;height:auto;left:4.5%;top:9mm;object-fit:contain;filter:drop-shadow(0 0 5px rgba(255,255,255,.35)) drop-shadow(0 4px 7px rgba(0,0,0,.75))}
+.cover .sub{position:absolute;left:0;right:0;top:78mm;text-align:center;font-family:'Subtitulo';font-size:30pt;color:#fff;text-shadow:0 0 12px rgba(0,0,0,.9),0 2px 4px #000}
+.cover .by{position:absolute;left:0;right:0;bottom:9mm;text-align:center;color:#fff;text-shadow:0 2px 6px #000;line-height:1.1}
+.sub2{font-family:'Subtitulo';font-size:21pt;text-align:center;text-indent:0}
 .title,.toc,.legal{page:front;break-after:page;text-align:center}
 .author{font-size:17pt;letter-spacing:5px;margin-top:12mm}
 .legal{padding-top:112mm;font-size:8.5pt;line-height:1.7}.legal p{text-align:center;text-indent:0;margin-bottom:3mm}
 .back{page:full;break-before:page;height:210mm;width:148mm;padding:22mm 18mm;text-align:center;position:relative}
 .back .frame{border:2px solid #111;outline:.6px solid #111;outline-offset:2.5px;height:100%;padding:14mm 9mm}
 .back p{text-align:center;text-indent:0;margin-bottom:4mm}
-.title{padding-top:45mm}.title h1{font-size:30pt;letter-spacing:6px;margin:0}
+.title{padding-top:30mm}
 .toc h2{font-weight:normal;letter-spacing:4px;margin:0 0 7mm}
 .toc div{border-bottom:1px dotted #888;margin:0 5mm 1.3mm;text-align:left;font-size:10.5pt;line-height:1.45}
 section.ch{break-before:page}
@@ -48,11 +55,13 @@ blockquote{margin:4mm 6mm;text-align:center;font-style:italic;break-inside:avoid
 .cast h3{margin:0 0 2mm;font-size:16pt}.cast p{text-align:center;text-indent:0;margin:0 6mm}
 .end{text-align:center;margin-top:12mm;letter-spacing:3px;font-size:9pt}
 </style><body>
-<div class="full cover"><img src="${img('portada')}"><div style="top:13mm"><h1>NADIESMA</h1><i style="font-size:17pt">El tercer plato</i></div><div style="bottom:9mm"><div style="position:static;border:0;outline:0;padding:0;background:none;font-size:30pt;letter-spacing:9px;font-weight:bold;line-height:1.05">JESS</div><div style="position:static;border:0;outline:0;padding:0;background:none;font-size:17pt;letter-spacing:8px;line-height:1.3;margin-bottom:1.5mm">R.G.</div><span style="letter-spacing:5px;font-size:8.5pt">LIBRO UNO</span></div></div>
-<div class="title"><h1>NADIESMA</h1><p style="text-align:center;text-indent:0"><i>Libro uno: El tercer plato</i></p>
+<div class="full cover"><img src="${img('portada')}"><div class="shade"></div><img class="logo" src="${logo}">
+<div class="sub">El Tercer Plato</div>
+<div class="by"><div style="font-size:30pt;letter-spacing:9px;font-weight:bold">JESS</div><div style="font-size:16pt;letter-spacing:8px">R.G.</div><div style="font-size:8pt;letter-spacing:6px;margin-top:3mm">LIBRO UNO</div></div></div>
+<div class="title"><img src="${logo}" style="width:100%"><p class="sub2">El Tercer Plato</p>
 <div class="author">JESS R.G.</div>
 <p style="text-align:center;text-indent:0;margin-top:28mm">Para quien todavía<br>se acuerda de alguien.</p></div>
-<div class="legal"><p><b>Nadiesma · Libro uno: El tercer plato</b></p>
+<div class="legal"><p><b>Nadiesma · Libro uno: El Tercer Plato</b></p>
 <p>© 2026 Jess R.G.<br>Todos los derechos reservados.</p>
 <p>Queda prohibida la reproducción total o parcial de esta obra sin la autorización escrita de su autor.</p>
 <p>Esta es una obra de ficción. Los nombres, personajes, lugares y sucesos son producto de la imaginación.</p></div>
@@ -63,11 +72,11 @@ ${chapters.map((c,i)=>{ const extra=c.art.slice(1).map(a=>`<figure><img src="${i
 <p style="margin-top:9mm">Cuando Mateo sopla las velas, su hermana Lía desaparece. No se la llevan: la olvidan. Su madre no sabe quién es, las fotos tienen un hueco y a él mismo se le está borrando su cara.</p>
 <p>Para traerla de vuelta deberá bajar a Nadiesma, la ciudad de todo lo que el mundo dejó de recordar, donde cada paso se paga con un recuerdo.</p>
 <p><b>Tiene tres amaneceres. Y ya ha estado ahí antes.</b></p>
-<p style="margin-top:16mm;font-size:17pt;letter-spacing:5px">JESS R.G.</p>
-<p style="letter-spacing:4px;font-size:8.5pt">NADIESMA · LIBRO UNO</p></div></div>
+<p style="margin-top:8mm;font-size:17pt;letter-spacing:5px">JESS R.G.</p>
+<img src="${logo}" style="width:62%;margin-top:6mm"><p style="letter-spacing:4px;font-size:8.5pt">LIBRO UNO</p></div></div>
 </body></html>`;
 
 (async()=>{ const b=await chromium.launch(), p=await b.newPage();
-  await p.setContent(html,{waitUntil:'load'});
+  await p.setContent(html,{waitUntil:'load'}); await p.evaluate(()=>document.fonts.ready);
   await p.pdf({path:path.join(D,'Nadiesma-Libro1.pdf'),preferCSSPageSize:true,printBackground:true});
   await b.close(); })();

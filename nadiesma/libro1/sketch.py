@@ -69,6 +69,9 @@ def sketch(src, dst):
     # bordes del dibujo que se desvanecen en el papel
     edge_d = np.minimum(np.minimum(xx, w-1-xx), np.minimum(yy, h-1-yy))
     fade = np.clip((edge_d - 6*k - noise(rng,h,w,22)*34*k + j*1.4)/(22*k), 0, 1)
+    if os.path.basename(dst).startswith("portada"):          # portada a sangre, con más contraste
+        fade = 1.0
+        dark = np.clip((dark - .06)*1.18, 0, 1)
     out = 1 - np.clip(dark,0,1)*fade*.93
     out *= .985 + (noise(rng,h,w,3)-.5)*.03                 # fibra del papel
     Image.fromarray((np.clip(out,0,1)*255).astype(np.uint8)).save(dst, quality=86)

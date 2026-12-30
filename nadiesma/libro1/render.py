@@ -1,6 +1,7 @@
 """Ilustraciones 3D de Nadiesma (Blender/Cycles). Uso: python render.py [escena ...]
 Requiere: pip install bpy pillow numpy"""
 import bpy, math, random, sys, os
+from mathutils import Matrix
 from mathutils import Vector
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw")   # escenas base para sketch.py
@@ -43,7 +44,7 @@ WET   = lambda: mat("mojado", (.035,.037,.045), .09, bump=.12, scale=2.5)
 PAPER = lambda: mat("papel", (.55,.47,.32), .75, bump=.25, scale=18, vary=.2)
 BRASS = lambda: mat("laton", (.55,.34,.09), .28, 1.0, bump=.12, scale=30, vary=.2)
 IRON  = lambda: mat("hierro", (.05,.05,.055), .4, 1.0, bump=.3, scale=20)
-CERA  = lambda: mat("ceramica", (.72,.70,.64), .08, bump=.04, scale=25, vary=.06)
+CERA  = lambda: mat("ceramica", (.36,.35,.32), .2, bump=.04, scale=25, vary=.06)
 BLUE  = lambda: mat("azul", (.02,.07,.3), .12)
 YELL  = lambda: mat("amarillo", (.85,.5,.04), .1, bump=.04, vary=.08)
 GLASS = lambda: mat("vidrio", (.85,.92,.95), .03, glass=True, vary=0)
@@ -98,7 +99,17 @@ def curve(points, r, m, taper=True):
     o = bpy.data.objects.new("c", cu); bpy.context.collection.objects.link(o); cu.materials.append(m); return o
 
 # ---------- objetos ----------
-def plate(loc, rim=None, crack=False):
+def plate(loc, rim=None, crack=False, k=.74):
+    antes = set(bpy.context.collection.objects)
+    _plate(loc, rim, crack)
+    c = Vector(loc)
+    for o in set(bpy.context.collection.objects) - antes:
+        if o.type == "CURVE": o.data.transform(Matrix.Translation(c) @ Matrix.Scale(k, 4) @ Matrix.Translation(-c))
+        else: o.scale = (k, k, k); o.location = c + (o.location - c)*k
+    for rr in (.9, .66):
+        curve([(c.x+rr*k*math.cos(a*PI/12), c.y+rr*k*math.sin(a*PI/12), c.z+(.14 if rr > .8 else .025)*k+.006) for a in range(25)], .008, IRON(), False)
+
+def _plate(loc, rim=None, crack=False):
     lathe([(0,.02),(.5,.02),(.62,.035),(.9,.14),(.92,.12),(.64,0),(0,0)], loc, CERA() if not crack else YELL(), 72)
     x,y,z = loc
     if rim: lathe([(.74,.0838),(.86,.1285)], (x,y,z+.004), rim, 72)
@@ -106,8 +117,8 @@ def plate(loc, rim=None, crack=False):
 def candle(loc, h=.5):
     x,y,z = loc
     cyl(loc, .045, h, CERA())
-    ball((x,y,z+h+.09), .045, GLOW(40), (1,1,2.1))
-    light((x,y,z+h+.12), 9, (1,.55,.22), .05)
+    ball((x,y,z+h+.09), .045, GLOW(9), (1,1,2.1))
+    light((x,y,z+h+.12), 2.5, (1,.55,.22), .05)
 def lantern(loc, s=1.0, power=60):
     x,y,z = loc
     cyl((x,y,z), .2*s, .05*s, BRASS()); cyl((x,y,z+.45*s), .24*s, .04*s, BRASS())
@@ -255,11 +266,12 @@ def kitchen_window(y=4.5):
 
 def s_platos():
     table(); kitchen_window()
-    plate((-1.45,.6,1), None); plate((1.45,.6,1), BLUE()); plate((0,-.05,1), crack=True)
-    cyl((0,1.7,1), .62, .38, CERA()); lathe([(0,.38),(.62,.38),(.66,.34)], (0,1.7,1.01), mat("crema",(.85,.78,.62),.35,bump=.5,scale=14))
-    for i in range(13): candle((.33*math.cos(i*.483*1.9)*(1 if i%2 else .55), 1.7+.33*math.sin(i*.483*1.9)*(1 if i%2 else .55), 1.38), .24+.05*(i%3))
-    light((-3,-1,4), 90, (.45,.6,1), 1.5, "AREA", (0,1,1)); light((2.5,0,3), 70, (1,.7,.4), 1, "AREA", (0,1,1))
-    camera((0,-4.1,3.5), (0,.9,1.2), 45, 1.6)
+    plate((-1.55,.55,1)); plate((1.55,.55,1), BLUE()); plate((0,-.35,1), crack=True)
+    cyl((0,1.75,1), .55, .4, mat("betun",(.3,.24,.17),.5,bump=.6,scale=12))
+    for i in range(13):
+        a = i*2*PI/13; candle((.4*math.cos(a), 1.75+.4*math.sin(a), 1.4), .3)
+    light((-3,-1,4), 45, (.45,.6,1), 1.5, "AREA", (0,1,1)); light((2.5,0,3), 35, (1,.7,.4), 1, "AREA", (0,1,1))
+    camera((0,-3.7,4.1), (0,.75,1.15), 45, 3)
 def frame(x,y,z,w,h,rz=0):
     for dx,dz,sx,sz in ((0,h/2,w+.16,.16),(0,-h/2,w+.16,.16),(-w/2,0,.16,h),(w/2,0,.16,h)):
         box((x+dx,y,z+dz), (sx,.14,sz), BRASS())
@@ -463,25 +475,29 @@ def s_farolero():
     camera((.2,-3,1.7), (-.1,6,2.4), 33)
 def s_tinta():
     floor(WET()); door(9, False)
-    mateo((0,6,0), 1.3, PI); lantern((.6,5.8,1), .6, 50)
-    R.seed(41); ink=mat("tintaviva",(.003,.004,.015),.03,vary=0)
-    for i in range(46):
-        a=R.uniform(-4,4); y=R.uniform(3,8.5)
-        curve([(a,y,0),(a*.8,y+R.uniform(-.5,.5),R.uniform(.5,1.6)),(a*.55,y+R.uniform(-.7,.7),R.uniform(1,3.6)),(a*.3,6+R.uniform(-.7,.7),R.uniform(.5,3))], R.uniform(.03,.11), ink)
-    for i in range(70): ball((R.uniform(-3,3),R.uniform(3,8),R.uniform(.2,4)), R.uniform(.02,.09), ink)
-    light((-5,2,6), 400, (.35,.55,1), 1, "AREA", (0,6,2)); light((4,8,4), 250, (.9,.4,1), 1, "AREA", (0,6,1)); fog(.03)
-    camera((0,-2.4,2.2), (0,6,1.8), 34)
+    mateo((0,4.6,0), 1.3, PI); lantern((.62,4.4,1), .6, 70)
+    R.seed(41); ink=mat("tintaviva",(.003,.004,.015),.08,vary=0)
+    for x0,y0,h,side in ((-2.6,4,3.3,1),(2.6,4.2,3.6,-1),(-1.7,6.2,4.2,1),(1.8,6.4,3.9,-1),(-3.2,6.5,2.6,1),(3.3,6,2.4,-1),(-1.3,3.2,1.2,1),(1.4,3.1,1.4,-1)):
+        pts=[(x0,y0,0),(x0-side*.25,y0,h*.4),(x0+side*.05,y0,h*.75),(x0+side*.45,y0,h)]
+        cx,cz,rad=x0+side*.45, h-.42, .42
+        for k in range(1,9):
+            a=PI/2 - side*k*PI/4.2; rr=rad*(1-k*.085)
+            pts.append((cx+rr*math.cos(a), y0, cz+rr*math.sin(a)))
+        curve(pts, .2, ink)
+        for k in range(7): ball((x0+side*R.uniform(-.5,1), y0+R.uniform(-.3,.3), R.uniform(.2,h+.4)), R.uniform(.025,.08), ink)
+    light((-5,2,6), 300, (.35,.55,1), 1, "AREA", (0,6,2)); light((0,8,4), 500, (.8,.8,1), 2, "AREA", (0,5,1.5)); fog(.015)
+    camera((0,-1.9,2.3), (0,6,1.9), 36)
 def s_cajon():
     floor(WET()); R.seed(23)
     m=mat("cajon",(.11,.052,.022),.42,bump=.5,scale=4,stretch=(1,8,8))
-    for i in range(120):
-        o=box((R.uniform(-7,7),R.uniform(5,18),R.uniform(0,10)), (.6,.9,.4), m, (R.uniform(-1,1),R.uniform(-1,1),R.uniform(-1,1)))
-    for i in range(140): envelope((R.uniform(-5,5),R.uniform(2,14),R.uniform(.5,8)), (R.uniform(-2,2),R.uniform(-2,2),R.uniform(-3,3)), .25)
+    for i in range(34):
+        o=box((R.choice((-1,1))*R.uniform(2.6,7),R.uniform(7,18),R.uniform(0,10)), (.6,.9,.4), m, (R.uniform(-1,1),R.uniform(-1,1),R.uniform(-1,1)))
+    for i in range(45): envelope((R.choice((-1,1))*R.uniform(1.6,5),R.uniform(4,14),R.uniform(.5,8)), (R.uniform(-2,2),R.uniform(-2,2),R.uniform(-3,3)), .25)
     box((0,4,2.4), (1.9,1.3,.1), m, (.15,.1,0))
     for dx,dy,w,d in ((-.95,0,.1,1.3),(.95,0,.1,1.3),(0,-.65,1.9,.1),(0,.65,1.9,.1)): box((dx,4+dy,2.65),(w,d,.45), m, (.15,.1,0))
     mateo((-.35,4,1.95), .9, -.15, sit=True); lia((.4,4.1,1.95), .8, .2, sit=True)
     light((0,9,11), 3000, (.55,.7,1), .3, "SPOT", (0,5,2), 45); lantern((0,7,9), 2, 500); light((-2,1,3), 70, (1,.6,.3), 1); fog(.02)
-    camera((.3,-2,3.6), (0,4.5,3), 34, 2.5)
+    camera((.35,.4,4.3), (0,4.1,2.75), 42, 3.5)
 def s_amanecer():
     floor(WET()); R.seed(2)
     wall(12, mat("ladrillo",(.18,.06,.035),.8,bump=.8,scale=8))
@@ -496,43 +512,28 @@ def s_amanecer():
     camera((1.2,-2.6,2.1), (0,9,1.7), 35)
 def s_cuatro():
     table(); kitchen_window()
-    plate((-1.6,.7,1)); plate((1.6,.7,1), BLUE()); plate((0,-.1,1), crack=True)
-    plate((0,2.15,1), mat("verde",(.015,.18,.07),.1))
-    lantern((0,2.15,1.14), .8, 45); candle((-.9,1.3,1), .45); candle((.9,1.3,1), .45)
-    for i in range(3): envelope((.15*i-1.9,-.4+.1*i,1.02+.022*i), (0,0,.5*i), .6)
-    dust(150,(0,1.8,2),(1.6,.8,1), .006, 6)
-    light((-3,-2,4), 70, (.45,.6,1), 1.5, "AREA", (0,1,1))
-    camera((0,-4.3,3.9), (0,1,1.15), 43, 1.8)
+    plate((-1.45,.7,1)); plate((1.45,.7,1), BLUE()); plate((0,-.35,1), crack=True)
+    plate((0,1.9,1), mat("verde",(.015,.18,.07),.15))
+    candle((-.75,.75,1), .4); candle((.75,.75,1), .4)
+    for i in range(3): envelope((.12*i-1.6,-.75+.08*i,1.02+.022*i), (0,0,.4*i), .55)
+    light((-3,-2,4), 45, (.45,.6,1), 1.5, "AREA", (0,1,1)); light((2,1,3), 30, (1,.7,.4), 1, "AREA", (0,1,1))
+    camera((0,-3.4,4.7), (0,.75,1.05), 45, 3)
 def s_portada():
-    floor(WET()); door(9)
+    floor(WET()); door(12)
     R.seed(7)
     for side in (-1,1):
-        for i,(y,h) in enumerate(((3,5.5),(5.2,7),(7.4,9),(11,12),(13,9))):
-            house(side*(3.6+R.uniform(0,.7)+(i>2)), y, R.uniform(1.6,2.2), h, tilt=side*R.uniform(.02,.09))
-    for x,h in ((-2.6,8),(2.7,9.5)): house(x, 12, 2, h, tilt=R.uniform(-.06,.06))
-    roots(50, 12.5, 7, 13)
-    mateo((-.35,5,0), 1.25, PI+.1); lantern((.12,4.85,.92), .5, 60)
-    for i in range(46):
-        t=i/46; envelope((2.3*math.sin(t*9), 4+t*4, .5+t*6), (R.uniform(-1,1),R.uniform(-1,1),t*9), .3)
-    sweeper((2.5,10.5,0), 1.5)
-    light((0,11,5), 1800, (1,.62,.28), 1, "AREA", (0,0,1)); light((-7,6,13), 4500, (.3,.55,1), .4, "SPOT", (0,7,0), 45)
-    fog(.022); dust(380,(0,6,4),(3,4,4), .012, 9)
-    camera((0,-4.6,1.7), (0,8,4.1), 35)
-
-def retrato(fn, fondo, **k):
-    liso = mat("fondo_liso",(.42,.42,.42),.9,vary=0)
-    wall(2.2, liso)
-    e = fn((0,0,0), 1.0, **k); z = e["ojos"]
-    light((-1.6,-2,z+1), 75, (1,.9,.8), .6, "AREA", (0,0,z)); light((2,-1.4,z), 9, (.75,.82,1), 1.2, "AREA", (0,0,z))
-    light((.9,.9,z+.8), 55, (1,.85,.65), .3)
-    box((0,2.2,-3), (20,.3,6), liso, bev=0)
-    camera((.12,-2.05,z-.08), (0,0,z-.3), 68, 4.0)
-def s_ret_mateo(): retrato(mateo, (.09,.05,.02))
-def s_ret_lia(): retrato(lia, (.02,.07,.11))
-def s_ret_jacinta(): retrato(jacinta, (.1,.02,.02))
-def s_ret_chema(): retrato(chema, (.02,.08,.04))
-def s_ret_remedios(): retrato(remedios, (.11,.07,.02))
-def s_ret_papa(): retrato(papa, (.02,.03,.09))
+        for i,(y,h) in enumerate(((6,5.5),(8.4,7),(10.6,8))):
+            house(side*(3.3+R.uniform(0,.5)), y, R.uniform(1.6,2.2), h, tilt=side*R.uniform(.03,.09))
+    roots(40, 10, 6, 11)
+    mateo((0,1.3,0), 1.12, 0); lantern((-.5,1.0,.95), .62, 14)
+    jacinta((-.95,2.3,0), 1.08, .25); lia((.82,1.9,0), .86, -.2)
+    sweeper((.55,7.5,0), 1.75)
+    for i in range(30):
+        t=i/30; envelope((2.0*math.sin(t*11), 3+t*4, 1.9+t*3.6), (R.uniform(-1,1),R.uniform(-1,1),t*9), .24)
+    light((-2.2,-1.5,3.6), 75, (1,.92,.82), 1.0, "AREA", (0,1.5,1.5)); light((2.6,0,2.2), 30, (.7,.8,1), 1.5, "AREA", (0,1.5,1.4))
+    light((0,11,5), 1500, (1,.7,.4), 1.5, "AREA", (0,0,2)); light((-6,6,11), 2500, (.5,.65,1), .4, "SPOT", (0,7,2), 45)
+    fog(.016); dust(150,(0,5,3),(2.5,3,3), .01, 8)
+    camera((0,-3.0,1.55), (0,4,2.35), 38)
 
 def render(name, w=1080, h=864, samples=40):
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -540,7 +541,7 @@ def render(name, w=1080, h=864, samples=40):
     wd = bpy.data.worlds.new("w"); sc.world = wd; wd.use_nodes = True
     bg = wd.node_tree.nodes["Background"]; bg.inputs["Color"].default_value = (.02,.035,.085,1)
     R.seed(1); globals()["s_"+name]()
-    if name == "portada": w,h,samples = 1240,1760,96
+    if name == "portada": w,h,samples = 1240,1760,80
     if name.startswith("ret_"): w,h,samples = 900,1080,56
     if not name.startswith("ret_"): light((-5,-6,8), 650, (.72,.8,1), 5, "AREA", (0,5,1))   # relleno para que se vea el color
     sc.render.engine = "CYCLES"; c = sc.cycles; c.volume_step_rate = 2.0; c.device = "CPU"; c.samples = samples

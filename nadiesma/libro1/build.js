@@ -27,17 +27,25 @@ const early = castHtml.slice(0,5).join(''), late = castHtml[5];
 
 const html = `<!DOCTYPE html><html lang="es"><meta charset="utf-8"><style>
 @page{size:148mm 210mm;margin:16mm 15mm 17mm;@bottom-center{content:counter(page);font:8pt 'Bitstream Charter',serif}}
-@page full{margin:0;@bottom-center{content:none}}
+@page :left{@top-center{content:"JESS R.G.";font:7.5pt 'Bitstream Charter',serif;letter-spacing:3px;color:#444}}
+@page :right{@top-center{content:"NADIESMA · EL TERCER PLATO";font:7.5pt 'Bitstream Charter',serif;letter-spacing:3px;color:#444}}
+@page front{@top-center{content:none}@bottom-center{content:none}}
+@page full{margin:0;@top-center{content:none}@bottom-center{content:none}}
 *{box-sizing:border-box}
 body{font-family:'Bitstream Charter',serif;font-size:11.6pt;line-height:1.6;color:#111;margin:0;hyphens:auto}
 .full{page:full;position:relative;height:210mm;width:148mm;break-after:page;overflow:hidden}
 .full img{width:100%;height:100%;object-fit:cover;display:block}
 .cover div{position:absolute;left:12mm;right:12mm;text-align:center;color:#111;background:rgba(255,255,255,.93);border:2px solid #111;outline:.6px solid #111;outline-offset:2px;padding:3mm 0}
 .cover h1{font-size:38pt;letter-spacing:5px;margin:0;line-height:1.1}
-.title,.toc{break-after:page;text-align:center}
+.title,.toc,.legal{page:front;break-after:page;text-align:center}
+.author{font-size:17pt;letter-spacing:5px;margin-top:12mm}
+.legal{padding-top:112mm;font-size:8.5pt;line-height:1.7}.legal p{text-align:center;text-indent:0;margin-bottom:3mm}
+.back{page:full;break-before:page;height:210mm;width:148mm;padding:22mm 18mm;text-align:center;position:relative}
+.back .frame{border:2px solid #111;outline:.6px solid #111;outline-offset:2.5px;height:100%;padding:14mm 9mm}
+.back p{text-align:center;text-indent:0;margin-bottom:4mm}
 .title{padding-top:45mm}.title h1{font-size:30pt;letter-spacing:6px;margin:0}
 .toc h2{font-weight:normal;letter-spacing:4px;margin:0 0 7mm}
-.toc div{border-bottom:1px dotted #888;margin:0 5mm 2.2mm;text-align:left;font-size:11pt}
+.toc div{border-bottom:1px dotted #888;margin:0 5mm 1.3mm;text-align:left;font-size:10.5pt;line-height:1.45}
 section.ch{break-before:page}
 header{text-align:center;margin-bottom:5mm}
 .n{letter-spacing:5px;font-size:8.5pt;text-transform:uppercase;min-height:1em}
@@ -52,14 +60,26 @@ blockquote{margin:4mm 6mm;text-align:center;font-style:italic;break-inside:avoid
 .cast h3{margin:0 0 2mm;font-size:16pt}.cast p{text-align:center;text-indent:0;margin:0 6mm}
 .end{text-align:center;margin-top:12mm;letter-spacing:3px;font-size:9pt}
 </style><body>
-<div class="full cover"><img src="${img('portada')}"><div style="top:13mm"><h1>NADIESMA</h1><i style="font-size:17pt">El tercer plato</i></div><div style="bottom:9mm;letter-spacing:5px;font-size:10pt">LIBRO UNO</div></div>
+<div class="full cover"><img src="${img('portada')}"><div style="top:13mm"><h1>NADIESMA</h1><i style="font-size:17pt">El tercer plato</i></div><div style="bottom:9mm"><div style="position:static;border:0;outline:0;padding:0;background:none;font-size:21pt;letter-spacing:6px;font-weight:bold">JESS R.G.</div><span style="letter-spacing:5px;font-size:8.5pt">LIBRO UNO</span></div></div>
 <div class="title"><h1>NADIESMA</h1><p style="text-align:center;text-indent:0"><i>Libro uno: El tercer plato</i></p>
-<p style="text-align:center;text-indent:0;margin-top:30mm">Para quien todavía<br>se acuerda de alguien.</p></div>
+<div class="author">JESS R.G.</div>
+<p style="text-align:center;text-indent:0;margin-top:28mm">Para quien todavía<br>se acuerda de alguien.</p></div>
+<div class="legal"><p><b>Nadiesma · Libro uno: El tercer plato</b></p>
+<p>© 2026 Jess R.G.<br>Todos los derechos reservados.</p>
+<p>Queda prohibida la reproducción total o parcial de esta obra sin la autorización escrita de su autor.</p>
+<p>Esta es una obra de ficción. Los nombres, personajes, lugares y sucesos son producto de la imaginación.</p>
+<p>Ilustraciones generadas digitalmente con modelos de personas de MakeHuman (CC0).</p></div>
 <div class="toc"><h2>ÍNDICE</h2>${chapters.map((c,i)=>`<div>${i+1}. ${c.title}</div>`).join('')}</div>
 ${early}
 ${chapters.map((c,i)=>{ const extra=c.art.slice(1).map(a=>`<figure><img src="${img(a)}"></figure>`).join('');
   return `<section class="ch"><header><div class="n">Capítulo ${i+1}</div><h2>${c.title}</h2><img ${c.art[0].startsWith('ret_')?'class="r"':''} src="${img(c.art[0])}"></header><div class="body">${c.html.join('\n')}</div>${i===chapters.length-1?'<div class="end">FIN DEL LIBRO UNO<br><br>Continúa en <i>Los que recuerdan</i></div>':''}</section>`; }).join('')}
 ${late}
+<div class="back"><div class="frame"><p style="font-size:15pt;font-style:italic">«El día que cumplí trece años,<br>mi mamá puso tres platos en la mesa.»</p>
+<p style="margin-top:9mm">Cuando Mateo sopla las velas, su hermana Lía desaparece. No se la llevan: la olvidan. Su madre no sabe quién es, las fotos tienen un hueco y a él mismo se le está borrando su cara.</p>
+<p>Para traerla de vuelta deberá bajar a Nadiesma, la ciudad de todo lo que el mundo dejó de recordar, donde cada paso se paga con un recuerdo.</p>
+<p><b>Tiene tres amaneceres. Y ya ha estado ahí antes.</b></p>
+<p style="margin-top:16mm;font-size:17pt;letter-spacing:5px">JESS R.G.</p>
+<p style="letter-spacing:4px;font-size:8.5pt">NADIESMA · LIBRO UNO</p></div></div>
 </body></html>`;
 
 (async()=>{ const b=await chromium.launch(), p=await b.newPage();

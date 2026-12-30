@@ -17,25 +17,7 @@ const chapters = fs.readdirSync(D).filter(f=>/^cap\d\.md$/.test(f))
     return {order:+n,title,art:arts.split(','),html}; })
   .sort((a,b)=>a.order-b.order);
 
-// subtítulo "dibujado a tinta", a juego con el logo: contorno, vetas, sombreado a rayas y hojitas
-const T = 'x="132" y="44" text-anchor="middle" font-family="Subtitulo" font-size="33"';
-const hoja = (x,y,a,k=1) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})"><path d="M0 0C3-5 9-6 14-1C9 4 3 4 0 0Z" fill="#f4f3ef" stroke="#141414" stroke-width="1"/><path d="M1 0Q7-1 12-1" fill="none" stroke="#141414" stroke-width=".6"/></g>`;
-const titulo = `<svg viewBox="0 0 264 66" xmlns="http://www.w3.org/2000/svg">
-<defs><filter id="mano" x="-10%" y="-20%" width="120%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2" xChannelSelector="R" yChannelSelector="G"/></filter>
-<pattern id="veta" width="3.2" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(12)"><path d="M1 0Q2.2 2.2 1 4.5T1 9" fill="none" stroke="#2a2a2a" stroke-width=".45"/></pattern>
-<pattern id="raya" width="1.7" height="1.7" patternUnits="userSpaceOnUse" patternTransform="rotate(48)"><path d="M0 0V1.7" stroke="#111" stroke-width="1"/></pattern>
-<mask id="borde"><text ${T} fill="#fff">El Tercer Plato</text><text ${T} fill="#000" transform="translate(-1.9 -1.5)">El Tercer Plato</text></mask></defs>
-<g filter="url(#mano)">
-<text ${T} fill="#f4f3ef" stroke="#141414" stroke-width="3" stroke-linejoin="round" paint-order="stroke">El Tercer Plato</text>
-<text ${T} fill="url(#veta)">El Tercer Plato</text>
-<rect width="264" height="66" fill="url(#raya)" mask="url(#borde)"/>
-<path d="M37 50C70 60 112 52 140 55S206 60 232 48C238 45 241 39 236 37C232 36 231 41 235 42" fill="none" stroke="#141414" stroke-width="3.4" stroke-linecap="round"/>
-<path d="M37 50C70 60 112 52 140 55S206 60 232 48C238 45 241 39 236 37C232 36 231 41 235 42" fill="none" stroke="#f4f3ef" stroke-width="1.5" stroke-linecap="round"/>
-${hoja(37,50,-160)}${hoja(37,50,130,.8)}${hoja(98,55,35,.7)}${hoja(188,56,-35,.8)}${hoja(232,48,15,.75)}
-</g></svg>`;
-
 const cubierta = `<div class="full cover"><img src="${img('portada')}"><div class="shade"></div><img class="logo" src="${logo}">
-<div class="sub">${titulo}</div>
 <div class="by"><div style="font-size:8.5pt;letter-spacing:5px">ESCRITO POR</div>
 <div style="font-size:34pt;letter-spacing:8px;font-weight:bold;line-height:1.15">JESS</div>
 <div class="firma" style="font-size:20pt">Jesus Rios Gomez</div></div></div>`;
@@ -53,11 +35,9 @@ body{font-family:'Bitstream Charter',serif;font-size:11.6pt;line-height:1.6;colo
 @font-face{font-family:'Subtitulo';src:url(${fuente})}
 @font-face{font-family:'Firma';src:url(${firma})}
 .firma{font-family:'Firma';text-align:center;text-indent:0;line-height:1.3}
-.cover .shade{position:absolute;inset:0;background:linear-gradient(rgba(52,50,50,.92) 0%,rgba(70,68,66,.78) 27%,rgba(80,78,76,0) 48%,rgba(20,20,22,0) 70%,rgba(16,16,18,.93) 100%)}
-.cover .logo{position:absolute;width:70%;height:auto;left:15%;top:10mm;object-fit:contain;filter:drop-shadow(0 0 5px rgba(255,255,255,.35)) drop-shadow(0 4px 7px rgba(0,0,0,.75))}
-.cover .sub{position:absolute;right:9%;top:50mm;width:66mm}.cover .sub svg,.sub2 svg{display:block;width:100%}
+.cover .shade{position:absolute;inset:0;background:linear-gradient(rgba(156,154,150,.97) 0%,rgba(160,158,154,.93) 30%,rgba(160,158,154,0) 48%,rgba(20,20,22,0) 70%,rgba(16,16,18,.93) 100%)}
+.cover .logo{position:absolute;width:86%;height:auto;left:7%;top:11mm}
 .cover .by{position:absolute;left:0;right:0;bottom:9mm;text-align:center;color:#fff;text-shadow:0 2px 6px #000;line-height:1.1}
-.sub2{width:78mm;margin:-1mm auto 0}
 .title,.toc,.legal{page:front;break-after:page;text-align:center}
 .author{font-size:17pt;letter-spacing:5px;margin-top:12mm}
 .legal{padding-top:112mm;font-size:8.5pt;line-height:1.7}.legal p{text-align:center;text-indent:0;margin-bottom:3mm}
@@ -82,8 +62,7 @@ blockquote{margin:4mm 6mm;text-align:center;font-style:italic;break-inside:avoid
 .end{text-align:center;margin-top:12mm;letter-spacing:3px;font-size:9pt}
 </style><body>
 <div class="full"><img src="%%CUBIERTA%%"></div>
-<div class="title"><img src="${logo}" style="width:100%"><div class="sub2">${titulo}</div>
-<div style="margin-top:13mm;font-size:8pt;letter-spacing:4px">ESCRITO POR</div><div class="author" style="margin-top:1mm">JESS</div><div class="firma" style="font-size:19pt">Jesus Rios Gomez</div>
+<div class="title"><img src="${logo}" style="width:100%"><div style="margin-top:13mm;font-size:8pt;letter-spacing:4px">ESCRITO POR</div><div class="author" style="margin-top:1mm">JESS</div><div class="firma" style="font-size:19pt">Jesus Rios Gomez</div>
 <p style="text-align:center;text-indent:0;margin-top:16mm">Para quien todavía<br>se acuerda de alguien.</p></div>
 <div class="legal"><p><b>Nadiesma · El Tercer Plato</b></p>
 <p>© 2026 Jesus Rios Gomez (Jess)<br>Todos los derechos reservados.</p>

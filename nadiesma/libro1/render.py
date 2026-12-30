@@ -520,11 +520,13 @@ def s_portada():
     camera((0,-4.6,1.7), (0,8,4.1), 35)
 
 def retrato(fn, fondo, **k):
-    wall(2.2, mat("fondo",fondo,.85,bump=.5,scale=7))
+    liso = mat("fondo_liso",(.42,.42,.42),.9,vary=0)
+    wall(2.2, liso)
     e = fn((0,0,0), 1.0, **k); z = e["ojos"]
-    light((-1.6,-2,z+1), 60, (1,.9,.8), 1.0, "AREA", (0,0,z)); light((2,-1.4,z), 18, (.75,.82,1), 1.2, "AREA", (0,0,z))
+    light((-1.6,-2,z+1), 75, (1,.9,.8), .6, "AREA", (0,0,z)); light((2,-1.4,z), 9, (.75,.82,1), 1.2, "AREA", (0,0,z))
     light((.9,.9,z+.8), 55, (1,.85,.65), .3)
-    camera((.12,-1.55,z+.03), (0,0,z-.13), 70, 4.0)
+    box((0,2.2,-3), (20,.3,6), liso, bev=0)
+    camera((.12,-2.05,z-.08), (0,0,z-.3), 68, 4.0)
 def s_ret_mateo(): retrato(mateo, (.09,.05,.02))
 def s_ret_lia(): retrato(lia, (.02,.07,.11))
 def s_ret_jacinta(): retrato(jacinta, (.1,.02,.02))
@@ -539,8 +541,8 @@ def render(name, w=1080, h=864, samples=40):
     bg = wd.node_tree.nodes["Background"]; bg.inputs["Color"].default_value = (.02,.035,.085,1)
     R.seed(1); globals()["s_"+name]()
     if name == "portada": w,h,samples = 1240,1760,96
-    if name.startswith("ret_"): w,h = 700,840
-    light((-5,-6,8), 650, (.72,.8,1), 5, "AREA", (0,5,1))   # relleno para que se vea el color
+    if name.startswith("ret_"): w,h,samples = 900,1080,56
+    if not name.startswith("ret_"): light((-5,-6,8), 650, (.72,.8,1), 5, "AREA", (0,5,1))   # relleno para que se vea el color
     sc.render.engine = "CYCLES"; c = sc.cycles; c.volume_step_rate = 2.0; c.device = "CPU"; c.samples = samples
     c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.max_bounces = 7
     c.volume_bounces = 1; c.sample_clamp_indirect = 8

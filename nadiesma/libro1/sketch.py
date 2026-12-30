@@ -24,23 +24,27 @@ def sketch(src, dst):
     rng = np.random.default_rng(zlib.crc32(os.path.basename(dst).encode()))
     L = np.asarray(Image.open(src).convert("L").filter(ImageFilter.MedianFilter(3))).astype(np.float32)/255
     h, w = L.shape
-    k = w/1080
+    fine = .55 if os.path.basename(dst).startswith("ret_") else 1.0     # retratos: trazo más fino
+    k = w/1080*fine
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     # temblor de la mano
-    dx = (noise(rng,h,w,28)-.5)*5*k; dy = (noise(rng,h,w,28)-.5)*5*k
+    dx = (noise(rng,h,w,28)-.5)*5*k*fine; dy = (noise(rng,h,w,28)-.5)*5*k*fine
     ix = np.clip((xx+dx).astype(int), 0, w-1); iy = np.clip((yy+dy).astype(int), 0, h-1)
     L = L[iy, ix]
-    lo, hi = np.percentile(L, 1), np.percentile(L, 98.5)
+    lo, hi = np.percentile(L, .6), np.percentile(L, 99)
     t = np.clip((L-lo)/(hi-lo+1e-5), 0, 1)
     # tono: mitad global, mitad local, para que se lean los detalles en las sombras
-    local = np.clip(.5 + (t-blur(t, 30*k))*1.4, 0, 1)
-    tone = np.clip(.68*t**.55 + .32*local, 0, 1)
+    local = np.clip(.55 + (t-blur(t, 30*k))*1.5, 0, 1)
+    tone = np.clip(.65*t**.8 + .35*local, 0, 1)
     soft = blur(tone, 2.2*k)
     # contornos
-    g1, g2 = blur(t**.6, .8*k), blur(t**.6, 2.2*k)
-    edge = np.abs(g1-g2)/(g2+.12)
-    ink = blur(np.clip((edge-.045)*9, 0, 1), .5)
-    ink *= .75 + .5*noise(rng,h,w,3)
+    g1, g2 = blur(t**.7, .7*k), blur(t**.7, 2.0*k)
+    edge = np.abs(g1-g2)/(g2+.14)
+    ink = blur(np.clip((edge-.03)*10, 0, 1), .4)
+    ink *= .8 + .4*noise(rng,h,w,3)
+    # rasgos: lo que es más oscuro que su alrededor (ojos, cejas, boca, pliegues)
+    rasgo = np.clip((blur(t, 7*k) - t - .035)*4.5, 0, 1)
+    ink = np.maximum(ink, rasgo*.95)
     # sombreado a rayitas
     j = (noise(rng,h,w,45)-.5)*14*k + (noise(rng,h,w,6)-.5)*2*k
     broke = np.clip(noise(rng,h,w,11)*1.7, .35, 1)
@@ -49,7 +53,7 @@ def sketch(src, dst):
     s3 = hatch(xx,yy,  8, 5.5*k, np.clip((.30-soft)*3.0,0,1), j*.6)
     wash = np.clip(.85-soft, 0, 1)*.34                      # aguada de grafito
     grain = noise(rng,h,w,2)
-    dark = 1-(1-wash)*(1-s1*.62)*(1-s2*.66)*(1-s3*.75)*(1-np.clip(ink,0,1)*.95)
+    dark = 1-(1-wash)*(1-s1*(.62*(.6+.4*fine)))*(1-s2*.66)*(1-s3*.75)*(1-np.clip(ink,0,1)*.95)
     dark *= .82 + .36*grain
     # bordes del dibujo que se desvanecen en el papel
     edge_d = np.minimum(np.minimum(xx, w-1-xx), np.minimum(yy, h-1-yy))

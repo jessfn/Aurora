@@ -5,6 +5,7 @@ Recursos (no se guardan en el repositorio), en la carpeta que indique NADIESMA_M
 import bpy, gzip, json, math, os, random, re
 from mathutils import Vector, Matrix
 from PIL import Image, ImageDraw
+from wardrobe import Sastre, vestir
 
 D = os.path.dirname(os.path.abspath(__file__))
 MH = os.environ.get("NADIESMA_MH", os.path.join(D, "mh"))
@@ -164,7 +165,7 @@ CAST = {
                suit="male_casualsuit06", cloth=(.25,.45,.85), shoes="shoes01",
                face={"ears/ear-scale": .35, "nose/nose-scale-horiz": -.2, "chin/chin-prominent": .2, "eyes/eye-scale": .2, "head/head-scale-horiz": -.15}),
  "lia": dict(sex="female", age={"child": .82, "baby": .18}, eth={"caucasian": .55, "asian": .35, "african": .1}, skin="young_caucasian_female", eyes="brownlight",
-             hair=("short04", (.3,.16,.09)), brows="eyebrow002", suit="female_casualsuit01", cloth=(1,.75,.15), skirt=True, shoes="shoes02", pigtails=(.09,.045,.02),
+             hair=("short04", (.3,.16,.09)), brows="eyebrow002", suit="female_casualsuit01", cloth=(1,.75,.15), skirt=True, shoes="shoes02", pigtails=(.28,.13,.055),
              face={"head/head-fat": .45, "eyes/eye-scale": .5, "nose/nose-scale-vert": -.3, "mouth/mouth-scale-horiz": .15, "cheek/cheek-volume": .5}),
  "jacinta": dict(sex="female", age={"child": .6, "young": .4}, eth={"caucasian": .9, "asian": .05, "african": .05}, fat=-.5, skin="young_caucasian_female", eyes="green",
                  hair=("ponytail01", (.3,.1,.035)), braid=(.33,.11,.035), brows="eyebrow003", suit="female_casualsuit02", cloth=(.3,.6,.4), skirt=True, shoes="shoes05", boots=1.3, freckles=True,
@@ -172,7 +173,7 @@ CAST = {
  "chema": dict(sex="male", age={"child": .75, "young": .25}, eth={"caucasian": .45, "asian": .15, "african": .4}, fat=.95, skin="young_african_male", eyes="blue",
                hair=("afro01", (.16,.09,.05)), brows="eyebrow004", suit="male_casualsuit02", cloth=(.85,.12,.1), shoes="shoes04", glasses=True,
                face={"head/head-fat": .7, "nose/nose-scale-horiz": .35, "cheek/cheek-volume": .6, "mouth/mouth-scale-horiz": .25, "chin/chin-height": -.3}),
- "papa": dict(sex="male", age={"young": .55, "old": .45}, eth=MIX, muscle=.6, fat=-.1, skin="middleage_caucasian_male", eyes="brown", hair=("short03", (.07,.045,.035)),
+ "papa": dict(sex="male", age={"young": .55, "old": .45}, eth=MIX, muscle=.6, fat=-.1, skin="middleage_caucasian_male", eyes="brown", hair=("short04", (.07,.045,.035)),
               brows="eyebrow009", suit="male_worksuit01", cloth=(.9,.65,.35), shoes="shoes03", beard=(.045,.028,.018),
               face={"nose/nose-scale-vert": .4, "chin/chin-width": .5, "chin/chin-prominent": .3, "head/head-scale-vert": .2, "eyes/eye-bag": .4}),
  "mama": dict(sex="female", age={"young": .7, "old": .3}, eth={"caucasian": .5, "asian": .4, "african": .1}, skin="middleage_caucasian_female", eyes="brown",
@@ -209,14 +210,24 @@ def build(name, loc=(0,0,0), height=1.9, rz=0.0, sit=False, strand=None):
     posed = [posef(p, [t.get(i, 0) for t in tables]) for i, p in enumerate(v)]
     body = faces["body"]
     hidden = set()
-    for rel in (f"clothes/{c['suit']}", f"clothes/{c['shoes']}"): hidden |= asset(rel)[1][2]
+    for rel in (f"clothes/{c['shoes']}",): hidden |= asset(rel)[1][2]
     skin = mhmat_tex(os.path.join(SYS, "skins", c["skin"], c["skin"] + ".mhmat"))
     if c.get("freckles"): skin = freckled(skin, v, body, vt)
+    def flat(col, rough=.5, metal=0.0):
+        m = texmat(f"liso{col}{rough}{metal}", None, col, rough); m.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = metal; return m
+    sastre = Sastre(v, posed, body, chain(r"(upperarm|lowerarm|wrist|metacarpal|finger).*"), chain(r"(wrist|metacarpal|finger).*"),
+                    chain(r"(head|jaw|eye|oris|levator|orbicularis|temporalis|tongue|risorius|special)"), lambda g: centroid(v, g), sit)
+    prendas = []
+    def tira(pts, r, m, taper=False):
+        if strand: prendas.append(strand(pts, r, m, taper))
+    vestir(name, sastre, tira, flat)
+    hidden |= sastre.covered
     parts = [make(name, posed, [f for f in body if not all(i in hidden for i in f[0])], vt, texmat("piel_"+name, skin, rough=.55))]
+    parts += sastre.parts + prendas
     eyes_tex = os.path.join(SYS, "eyes", "materials", c["eyes"] + "_eye.png")
     pieces = [("eyes/low-poly", eyes_tex, (1,1,1), .08, True),
               (f"eyebrows/{c['brows']}", None, c["hair"][1], .7, True), ("eyelashes/eyelashes01", None, (.03,.02,.015), .6, True),
-              (f"clothes/{c['suit']}", "mat", c["cloth"], .85, False), (f"clothes/{c['shoes']}", "mat", (.45,.32,.25), .5, False),
+              (f"clothes/{c['shoes']}", "mat", (.45,.32,.25), .5, False),
               (f"hair/{c['hair'][0]}", "mat", c["hair"][1], .45, True)]
     for rel, tex, tint, rough, alpha in pieces:
         pv, pf, puv = fit(rel, v, posef, tables)
@@ -229,9 +240,6 @@ def build(name, loc=(0,0,0), height=1.9, rz=0.0, sit=False, strand=None):
             pv = [Vector((p.x*1.1 + (p.x-mid.x)*.0, p.y, p.z*c["boots"] - mid.z*(c["boots"]-1))) for p in pv]
         if rel.startswith("clothes/") and not rel.startswith("clothes/female_elegant"): tex = None   # sin logotipos
         parts.append(make(name+"_p", pv, pf, puv, texmat(f"{name}_{rel}", tex, tint, rough, alpha, rel.startswith(("hair/", "eyebrows/")))))
-    if c.get("skirt"):
-        sk = faces["helper-skirt"]
-        parts.append(make(name+"_falda", posed, sk, vt, texmat(name+"_falda", None, tuple(x*.55 for x in c["cloth"]), .85)))
 
     le, re_ = centroid(posed, "joint-l-eye"), centroid(posed, "joint-r-eye")
     eye = (le+re_)/2; d = abs(le.x-re_.x)
@@ -241,27 +249,25 @@ def build(name, loc=(0,0,0), height=1.9, rz=0.0, sit=False, strand=None):
         return max(z) if z else eye.z + .2*d
     def tube(pts, r, m, taper=False):
         if strand: parts.append(strand(pts, r, m, taper))
-    def flat(col, rough=.5, metal=0.0):
-        m = texmat(f"liso{col}{rough}{metal}", None, col, rough); m.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = metal; return m
     R = random.Random(len(name)*7)
     if c.get("glasses"):
-        zf = max(fz(le.x, eye.y), fz(0, eye.y)) + .08*d
+        zf = max(fz(le.x, eye.y), fz(0, eye.y)) + .16*d
         for e in (le, re_):
-            tube([Vector((e.x + .44*d*math.cos(t*math.pi/10), e.y + .36*d*math.sin(t*math.pi/10), zf)) for t in range(21)], .032*d, flat((.02,.015,.01),.3,1))
+            tube([Vector((e.x + .44*d*math.cos(t*math.pi/10), e.y + .36*d*math.sin(t*math.pi/10), zf)) for t in range(21)], .065*d, flat((.006,.005,.004),.3,1))
             sx = 1 if e.x > 0 else -1
-            tube([Vector((e.x+sx*.44*d, e.y, zf)), Vector((e.x+sx*.72*d, e.y+.05*d, eye.z)), Vector((e.x+sx*.75*d, e.y-.15*d, eye.z-1.2*d))], .025*d, flat((.02,.015,.01),.3,1))
-        tube([Vector((-.06*d, eye.y+.08*d, zf+.03*d)), Vector((.06*d, eye.y+.08*d, zf+.03*d))], .028*d, flat((.02,.015,.01),.3,1))
+            tube([Vector((e.x+sx*.44*d, e.y, zf)), Vector((e.x+sx*.72*d, e.y+.05*d, eye.z)), Vector((e.x+sx*.75*d, e.y-.15*d, eye.z-1.2*d))], .05*d, flat((.006,.005,.004),.3,1))
+        tube([Vector((-.06*d, eye.y+.08*d, zf+.03*d)), Vector((.06*d, eye.y+.08*d, zf+.03*d))], .055*d, flat((.006,.005,.004),.3,1))
     if c.get("beard"):
         m = flat(c["beard"], .6)
         ids = sorted({i for f, _ in body for i in f if (p := posed[i]).y > eye.y-2.0*d and p.y < eye.y-.95*d and abs(p.x) < 1.15*d and p.z > eye.z-1.25*d
                       and not (abs(p.x) < .48*d and eye.y-1.38*d < p.y < eye.y-1.1*d)})
-        for _ in range(900):
+        for _ in range(2200):
             p = posed[R.choice(ids)] + Vector((R.uniform(-.05,.05)*d, R.uniform(-.05,.05)*d, 0))
-            out = Vector((p.x*.25, -.2*d, .12*d)); tube([p, p + out*R.uniform(.5,1) + Vector((R.uniform(-.06,.06)*d, 0, 0))], .022*d, m, True)
+            out = Vector((p.x*.25, -.2*d, .12*d)); tube([p, p + out*R.uniform(.5,1) + Vector((R.uniform(-.06,.06)*d, 0, 0))], .032*d, m, True)
     if c.get("pigtails"):
         hm, rib = flat(c["pigtails"], .4), flat((.5,.02,.03), .5)
         for sx in (-1, 1):
-            root = Vector((sx*1.22*d, eye.y+.45*d, eye.z-1.45*d))
+            root = Vector((sx*1.38*d, eye.y+.3*d, eye.z-.95*d))
             tube([root + Vector((-sx*.3*d, .02*d, 0)), root], .13*d, rib)
             for _ in range(130):
                 a, b = R.uniform(-.3,.3)*d, R.uniform(-.3,.3)*d

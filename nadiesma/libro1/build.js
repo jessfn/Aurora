@@ -60,15 +60,14 @@ blockquote{margin:4mm 6mm;text-align:center;font-style:italic;break-inside:avoid
 .cast h3{margin:0 0 2mm;font-size:16pt}.cast p{text-align:center;text-indent:0;margin:0 6mm}
 .end{text-align:center;margin-top:12mm;letter-spacing:3px;font-size:9pt}
 </style><body>
-<div class="full cover"><img src="${img('portada')}"><div style="top:13mm"><h1>NADIESMA</h1><i style="font-size:17pt">El tercer plato</i></div><div style="bottom:9mm"><div style="position:static;border:0;outline:0;padding:0;background:none;font-size:21pt;letter-spacing:6px;font-weight:bold">JESS R.G.</div><span style="letter-spacing:5px;font-size:8.5pt">LIBRO UNO</span></div></div>
+<div class="full cover"><img src="${img('portada')}"><div style="top:13mm"><h1>NADIESMA</h1><i style="font-size:17pt">El tercer plato</i></div><div style="bottom:9mm"><div style="position:static;border:0;outline:0;padding:0;background:none;font-size:30pt;letter-spacing:9px;font-weight:bold;line-height:1.05">JESS</div><div style="position:static;border:0;outline:0;padding:0;background:none;font-size:17pt;letter-spacing:8px;line-height:1.3;margin-bottom:1.5mm">R.G.</div><span style="letter-spacing:5px;font-size:8.5pt">LIBRO UNO</span></div></div>
 <div class="title"><h1>NADIESMA</h1><p style="text-align:center;text-indent:0"><i>Libro uno: El tercer plato</i></p>
 <div class="author">JESS R.G.</div>
 <p style="text-align:center;text-indent:0;margin-top:28mm">Para quien todavía<br>se acuerda de alguien.</p></div>
 <div class="legal"><p><b>Nadiesma · Libro uno: El tercer plato</b></p>
 <p>© 2026 Jess R.G.<br>Todos los derechos reservados.</p>
 <p>Queda prohibida la reproducción total o parcial de esta obra sin la autorización escrita de su autor.</p>
-<p>Esta es una obra de ficción. Los nombres, personajes, lugares y sucesos son producto de la imaginación.</p>
-<p>Ilustraciones generadas digitalmente con modelos de personas de MakeHuman (CC0).</p></div>
+<p>Esta es una obra de ficción. Los nombres, personajes, lugares y sucesos son producto de la imaginación.</p></div>
 <div class="toc"><h2>ÍNDICE</h2>${chapters.map((c,i)=>`<div>${i+1}. ${c.title}</div>`).join('')}</div>
 ${early}
 ${chapters.map((c,i)=>{ const extra=c.art.slice(1).map(a=>`<figure><img src="${img(a)}"></figure>`).join('');

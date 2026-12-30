@@ -21,7 +21,7 @@ const cubierta = `<div class="full cover"><img src="${img('portada')}"><div clas
 <div class="sub">El Tercer Plato</div>
 <div class="by"><div style="font-size:8.5pt;letter-spacing:5px">ESCRITO POR</div>
 <div style="font-size:34pt;letter-spacing:8px;font-weight:bold;line-height:1.15">JESS</div>
-<div class="firma" style="font-size:20pt">Jesús Ríos Gómez</div></div></div>`;
+<div class="firma" style="font-size:20pt">Jesus Rios Gomez</div></div></div>`;
 
 const html = `<!DOCTYPE html><html lang="es"><meta charset="utf-8"><style>
 @page{size:148mm 210mm;margin:16mm 15mm 17mm;@bottom-center{content:counter(page);font:8pt 'Bitstream Charter',serif}}
@@ -38,9 +38,9 @@ body{font-family:'Bitstream Charter',serif;font-size:11.6pt;line-height:1.6;colo
 .firma{font-family:'Firma';text-align:center;text-indent:0;line-height:1.3}
 .cover .shade{position:absolute;inset:0;background:linear-gradient(rgba(52,50,50,.92) 0%,rgba(70,68,66,.78) 27%,rgba(80,78,76,0) 48%,rgba(20,20,22,0) 70%,rgba(16,16,18,.93) 100%)}
 .cover .logo{position:absolute;width:91%;height:auto;left:4.5%;top:9mm;object-fit:contain;filter:drop-shadow(0 0 5px rgba(255,255,255,.35)) drop-shadow(0 4px 7px rgba(0,0,0,.75))}
-.cover .sub{position:absolute;left:0;right:0;top:77mm;text-align:center;font-family:'Subtitulo';font-size:33pt;color:#fff;text-shadow:0 0 12px rgba(0,0,0,.9),0 2px 4px #000}
+.cover .sub{position:absolute;left:0;right:0;top:71mm;text-align:center;font-family:'Subtitulo';font-size:33pt;color:#fff;text-shadow:0 0 12px rgba(0,0,0,.9),0 2px 4px #000}
 .cover .by{position:absolute;left:0;right:0;bottom:9mm;text-align:center;color:#fff;text-shadow:0 2px 6px #000;line-height:1.1}
-.sub2{font-family:'Subtitulo';font-size:21pt;text-align:center;text-indent:0}
+.sub2{margin-top:-2mm;font-family:'Subtitulo';font-size:21pt;text-align:center;text-indent:0}
 .title,.toc,.legal{page:front;break-after:page;text-align:center}
 .author{font-size:17pt;letter-spacing:5px;margin-top:12mm}
 .legal{padding-top:112mm;font-size:8.5pt;line-height:1.7}.legal p{text-align:center;text-indent:0;margin-bottom:3mm}
@@ -66,10 +66,10 @@ blockquote{margin:4mm 6mm;text-align:center;font-style:italic;break-inside:avoid
 </style><body>
 <div class="full"><img src="%%CUBIERTA%%"></div>
 <div class="title"><img src="${logo}" style="width:100%"><p class="sub2">El Tercer Plato</p>
-<div style="margin-top:13mm;font-size:8pt;letter-spacing:4px">ESCRITO POR</div><div class="author" style="margin-top:1mm">JESS</div><div class="firma" style="font-size:19pt">Jesús Ríos Gómez</div>
+<div style="margin-top:13mm;font-size:8pt;letter-spacing:4px">ESCRITO POR</div><div class="author" style="margin-top:1mm">JESS</div><div class="firma" style="font-size:19pt">Jesus Rios Gomez</div>
 <p style="text-align:center;text-indent:0;margin-top:16mm">Para quien todavía<br>se acuerda de alguien.</p></div>
 <div class="legal"><p><b>Nadiesma · El Tercer Plato</b></p>
-<p>© 2026 Jesús Ríos Gómez (Jess)<br>Todos los derechos reservados.</p>
+<p>© 2026 Jesus Rios Gomez (Jess)<br>Todos los derechos reservados.</p>
 <p>Queda prohibida la reproducción total o parcial de esta obra sin la autorización escrita de su autor.</p>
 <p>Esta es una obra de ficción. Los nombres, personajes, lugares y sucesos son producto de la imaginación.</p></div>
 <div class="toc"><h2>ÍNDICE</h2>${chapters.map((c,i)=>`<div>${i+1}. ${c.title}</div>`).join('')}</div>

@@ -117,7 +117,7 @@ def animar(t, u):
     if ESC == "platos":
         apagadas = t >= 4.95                                 # soplido
         for k, g in enumerate(GRUPOS.get("candle", [])):
-            llama = [o for o in g if o.type == "MESH" and o.dimensions.z > .12 and o.dimensions.x < .11]
+            llama = [o for o in g if o.type == "MESH" and .12 < o.dimensions.z < .23 and o.dimensions.x < .11]
             f = 1+.22*math.sin(t*13+k*1.7)*math.sin(t*7.9+k)
             for o in llama: o.scale = (f**-.5, f**-.5, 2.1*f); o.hide_render = apagadas
             for o in g:

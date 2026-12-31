@@ -8,7 +8,7 @@ from scipy.signal import fftconvolve, butter, sosfilt
 from scipy import ndimage as nd
 
 D = os.path.dirname(os.path.abspath(__file__)); VOZ = os.path.join(D, "voz"); SR = 44100
-ID = sys.argv[4] if len(sys.argv) > 4 else "QmPfzE500cXXHM9uQKGc"      # Isaac, voz joven mexicana
+ID = sys.argv[4] if len(sys.argv) > 4 else "1DAOn6elOdo4ApDio7SL"      # "Mateo - Nadiesma", voz diseñada para el libro
 # (inicio, hueco máximo en segundos, texto)
 LINEAS = [(0.5, 3.4, "¿Qué harías si el mundo... olvidara a quien amas?"),
           (4.3, 4.9, "El día que cumplí trece años... mi mamá puso tres platos en la mesa."),

@@ -19,6 +19,8 @@ LINEAS = [(0.5, 3.4, "¿Qué harías si el mundo... olvidara a quien amas?"),
           (32.8, 1.8, "Una sola oportunidad."), (35.4, 2.8, "Nadiesma. El Tercer Plato."),
           (38.6, 2.0, "Próximamente.")]
 
+GESTOS = ["intrigued", "softly", "surprised", "sad", "whispers", "amazed", "serious", "whispers", "serious", "determined", "excited", "mysterious"]
+
 def decodifica(ruta, tempo=1.0):
     f = f"silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,atempo={tempo}"
     b = subprocess.run(["ffmpeg", "-v", "error", "-i", ruta, "-af", f, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
@@ -27,11 +29,10 @@ def decodifica(ruta, tempo=1.0):
 sr, mus = wavfile.read(sys.argv[1]); mus = mus.astype(np.float64)/32767
 voz = np.zeros(len(mus))
 for i, (t0, hueco, texto) in enumerate(LINEAS):
-    ruta = os.path.join(VOZ, f"{ID[:6]}_{i:02d}.mp3")
+    ruta = os.path.join(VOZ, f"{ID[:6]}_v3_{i:02d}.mp3")
     if not os.path.exists(ruta):
-        cuerpo = {"model_id": "eleven_multilingual_v2", "language_code": "es", "text": texto,
-                  "previous_text": LINEAS[i-1][2] if i else "", "next_text": LINEAS[i+1][2] if i+1 < len(LINEAS) else "",
-                  "voice_settings": {"stability": .4, "similarity_boost": .8, "style": .3, "speed": .92}}
+        cuerpo = {"model_id": "eleven_v3", "language_code": "es", "text": f"[{GESTOS[i]}] {texto}",
+                  "voice_settings": {"stability": .5, "similarity_boost": .8}}
         subprocess.run(["curl", "-sS", "--fail-with-body", "-o", ruta, "-X", "POST", f"https://api.elevenlabs.io/v1/text-to-speech/{ID}?output_format=mp3_44100_128",
                         "-H", "Content-Type: application/json", "-d", json.dumps(cuerpo)], check=True)
     x = decodifica(ruta)

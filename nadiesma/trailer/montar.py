@@ -62,7 +62,15 @@ PLANOS = [
     (30.7, 32.6, "torre", 1.20, 1.06, .50, .40),
     (32.6, 34.6, "farolero", 1.02, 1.18, .50, .45),
 ]
-ESC = {p[2]: escena(p[2]) for p in PLANOS}
+def clip(n):
+    """Cuadros de la toma animada (animar.py), si existe."""
+    ruta = os.path.join(IN, f"anim_{n}.mp4")
+    if not os.path.exists(ruta): return None
+    b = subprocess.run(["ffmpeg", "-v", "error", "-i", ruta, "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(b, np.uint8).reshape(-1, H, W)
+
+ANIM = {p[2]: clip(p[2]) for p in PLANOS}
+ESC = {p[2]: escena(p[2]) for p in PLANOS if ANIM[p[2]] is None}
 
 def mover(im, z, fx, fy):
     cw, ch = W/z, H/z
@@ -111,8 +119,12 @@ def cuadro(t, i):
         if a <= t < b:
             u = (t-a)/(b-a)
             f = suave((t-a)/.45)*suave((b-t)/.35)
-            img = mover(ESC[n], z0+(z1-z0)*(u*.7+.3*suave(u)), fx, fy)*f
-            img *= 1 + .05*np.sin(t*13)*np.sin(t*7.3)     # parpadeo de vela
+            c = ANIM[n]
+            if c is None:
+                img = mover(ESC[n], z0+(z1-z0)*(u*.7+.3*suave(u)), fx, fy)*f
+                img *= 1 + .05*np.sin(t*13)*np.sin(t*7.3) # parpadeo de vela
+            else:                                          # ya trae movimiento de cámara en 3D
+                img = c[min(int((t-a)*FPS), len(c)-1)].astype(np.float32)/255*f
             if any(x <= t <= y for x, y, _ in TEXTOS): img = img*BAJO
     if SOPLO <= t < SOPLO+.75:                                    # las velas se apagan: destello y oscuridad
         img += np.exp(-(t-SOPLO)*9)*.9
